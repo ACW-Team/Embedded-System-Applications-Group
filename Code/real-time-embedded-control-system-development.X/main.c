@@ -4,9 +4,7 @@
 #include "lcd-display.h"
 #include "rtc-clock.h"
 
-// EasyPIC lab setup: external 8 MHz crystal
-// Code taken and adapted from Lab 5
-
+// EasyPIC setup from the Week 5 lab. The board uses an 8 MHz crystal.
 #pragma config FOSC = HSMP
 #pragma config PLLCFG = OFF
 #pragma config PRICLKEN = ON
@@ -21,9 +19,9 @@
 
 static void timer2_init(void)
 {
-    // At 8 MHz, Fosc/4 = 2 MHz.
-    // A 1:16 prescaler gives 8 us per count.
-    // 125 counts x 8 us = 1 ms.
+    // Adapted from Wiktor's Week 8 timer example.
+    // At 8 MHz, a 1:16 prescaler gives 8 us per count.
+    // Counting from 0 to 124 gives a 1 ms tick.
     T2CON = 0;
     T2CONbits.T2CKPS = 2;
     TMR2 = 0;
@@ -32,23 +30,16 @@ static void timer2_init(void)
     T2CONbits.TMR2ON = 1;
 }
 
-/*
- * The 1 ms Timer2 setup matches Wiktor's lab_w8.X/newmain_w8.c.
- * At 8 MHz, a 1:16 prescaler gives 8 us per count. PR2 = 124 gives
- * 125 counts per tick. Our main loop polls the Timer2 flag; Wiktor's
- * Week 8 example enables the Timer2 interrupt.
- */
 void main(void)
 {
-    
-    unsigned char seconds;
+    rtc_time current_time;
     rtc_results status;
     unsigned int raw;
     unsigned int celsius10;
     unsigned char sample_pending = 1;
     unsigned char elapsed_ms = 0;
 
-    OSCCONbits.SCS = 0;    // Use the primary oscillator
+    OSCCONbits.SCS = 0;    // Use the primary oscillator.
 
     lm35_init();
     sevenseg_init();
@@ -56,26 +47,41 @@ void main(void)
     timer2_init();
     rtc_clock_init();
 
-    lm35_start_sample();   // Take the first reading immediately
+    lm35_start_sample();   // Take the first temperature reading at startup.
 
     while (1) {
-        // 1 ms tick advances the seven-segment display
-        // by one digit and gives the LCD time for one write. Every 200 ticks, 
-        // request a new LM35 reading. This keeps the approximate 200 ms sampling
-        // interval used in Week 5 while both displays continue to update.
         if (PIR1bits.TMR2IF) {
             PIR1bits.TMR2IF = 0;
 
-            sevenseg_refresh(); // Light the next seven-segment digit
-            lcd_refresh();      // Send one LCD command or character
+            sevenseg_refresh();
+            lcd_refresh();
 
-           status = rtc_clock_tick(&seconds);
-            if (status == rtc_ready) lcd_seconds(seconds);
-            if (status == rtc_error) lcd_seconds(0xffu);
-            
-            
+            status = rtc_clock_tick(&current_time);
+
+            if (status == rtc_ready) {
+                char clock_text[] = "00:00:00";
+
+                clock_text[0] += current_time.hours / 10u;
+                clock_text[1] += current_time.hours % 10u;
+                clock_text[3] += current_time.minutes / 10u;
+                clock_text[4] += current_time.minutes % 10u;
+                clock_text[6] += current_time.seconds / 10u;
+                clock_text[7] += current_time.seconds % 10u;
+
+                lcd_set_time(clock_text);
+            }
+
+            if (status == rtc_error) {
+                lcd_set_time("--:--:--");
+            }
+
+            if (status == rtc_unset) {
+                lcd_set_time("SET TIME");
+            }
+
             elapsed_ms++;
-            if (elapsed_ms >= 200) {
+
+            if (elapsed_ms >= 200u) {
                 elapsed_ms = 0;
 
                 if (!sample_pending) {
@@ -84,14 +90,13 @@ void main(void)
                 }
             }
         }
-        // Task 1-3 intergration completed ADC resi;ts and converts to Celsius, 
-        //5 V reference and an LM35 at 10 mV/degree, 249 mV represents 24.9 degrees C.
-        //Adding 512 rounds before division.
+
+        // GO clears once the ADC has finished taking the sample.
         if (sample_pending && ADCON0bits.GO == 0) {
             raw = ((unsigned int)ADRESH << 8) | ADRESL;
 
-            // Assumes a 5.0 V ADC reference. The LM35 gives 10 mV
-            // per degree C, so 1 mV represents 0.1 degree C.
+            // With a 3.3 V reference, convert the ADC count to millivolts.
+            // The LM35 gives 10 mV per degree, so 249 mV means 24.9 C.
             celsius10 = (unsigned int)
                 (((unsigned long)raw * 3300UL + 512UL) / 1024UL);
 
@@ -101,6 +106,4 @@ void main(void)
             sample_pending = 0;
         }
     }
-    
-    
 }
