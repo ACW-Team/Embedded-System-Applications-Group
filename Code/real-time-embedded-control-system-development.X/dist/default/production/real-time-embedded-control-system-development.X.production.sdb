@@ -3,29 +3,19 @@
 [d edition pro ]
 [d chip 18F45K22 ]
 [d frameptr 4065 ]
-"52 /home/reece/repos/Final-Year/Embedded-System-Applications-Group/Code/real-time-embedded-control-system-development.X/rtc-clock.c
-[e E6136 . `uc
-idle 0
-start_sent 1
-write_address_sent 2
-pointer_sent 3
-restart_sent 4
-read_address_sent 5
-receiving 6
-nack_sent 7
-stop_sent 8
-]
-"57
-[e E6128 . `uc
+"124 /home/reece/repos/Final-Year/Embedded-System-Applications-Group/Code/real-time-embedded-control-system-development.X/rtc-clock.c
+[e E6127 . `uc
 rtc_pending 0
 rtc_ready 1
 rtc_error 2
+rtc_unset 3
 ]
-"45 /home/reece/repos/Final-Year/Embedded-System-Applications-Group/Code/real-time-embedded-control-system-development.X/main.c
-[e E6140 . `uc
+"36 /home/reece/repos/Final-Year/Embedded-System-Applications-Group/Code/real-time-embedded-control-system-development.X/main.c
+[e E6139 . `uc
 rtc_pending 0
 rtc_ready 1
 rtc_error 2
+rtc_unset 3
 ]
 "7 /opt/microchip/xc8/v4.00/pic/sources/c99/common/__lldiv.c
 [v ___lldiv __lldiv `(ul  1 e 4 0 ]
@@ -87,30 +77,38 @@ rtc_error 2
 [v ___lmul __lmul `(ul  1 e 4 0 ]
 "91 /opt/microchip/xc8/v4.00/pic/sources/c99/common/Umul64.c
 [v ___omul __omul `(uo  1 e 8 0 ]
-"18 /home/reece/repos/Final-Year/Embedded-System-Applications-Group/Code/real-time-embedded-control-system-development.X/lcd-display.c
+"14 /home/reece/repos/Final-Year/Embedded-System-Applications-Group/Code/real-time-embedded-control-system-development.X/lcd-display.c
 [v _lcd_nibble lcd_nibble `(v  1 s 1 lcd_nibble ]
-"30
+"26
 [v _lcd_write lcd_write `(v  1 s 1 lcd_write ]
-"51
+"40
 [v _lcd_init lcd_init `(v  1 e 1 0 ]
-"94
+"65
 [v _lcd_set_temperature lcd_set_temperature `(v  1 e 1 0 ]
-"107
-[v _lcd_seconds lcd_seconds `(v  1 e 1 0 ]
-"120
+"76
+[v _lcd_set_time lcd_set_time `(v  1 e 1 0 ]
+"83
 [v _lcd_refresh lcd_refresh `(v  1 e 1 0 ]
 "23 /home/reece/repos/Final-Year/Embedded-System-Applications-Group/Code/real-time-embedded-control-system-development.X/lm35-temperature.c
 [v _lm35_init lm35_init `(v  1 e 1 0 ]
 "45
 [v _lm35_start_sample lm35_start_sample `(v  1 e 1 0 ]
-"22 /home/reece/repos/Final-Year/Embedded-System-Applications-Group/Code/real-time-embedded-control-system-development.X/main.c
+"20 /home/reece/repos/Final-Year/Embedded-System-Applications-Group/Code/real-time-embedded-control-system-development.X/main.c
 [v _timer2_init timer2_init `(v  1 s 1 timer2_init ]
-"41
+"33
 [v _main main `(v  1 e 1 0 ]
-"23 /home/reece/repos/Final-Year/Embedded-System-Applications-Group/Code/real-time-embedded-control-system-development.X/rtc-clock.c
+"18 /home/reece/repos/Final-Year/Embedded-System-Applications-Group/Code/real-time-embedded-control-system-development.X/rtc-clock.c
+[v _rtc_bus_init rtc_bus_init `(v  1 s 1 rtc_bus_init ]
+"104
 [v _rtc_clock_init rtc_clock_init `(v  1 e 1 0 ]
-"57
-[v _rtc_clock_tick rtc_clock_tick `(E6128  1 e 1 0 ]
+"113
+[v _bcd_to_decimal bcd_to_decimal `(uc  1 s 1 bcd_to_decimal ]
+"124
+[v _read_control read_control `(E6127  1 s 1 read_control ]
+"170
+[v _read_time read_time `(E6127  1 s 1 read_time ]
+"257
+[v _rtc_clock_tick rtc_clock_tick `(E6127  1 e 1 0 ]
 "20 /home/reece/repos/Final-Year/Embedded-System-Applications-Group/Code/real-time-embedded-control-system-development.X/seven-segment-display.c
 [v _sevenseg_init sevenseg_init `(v  1 e 1 0 ]
 "35
@@ -121,7 +119,7 @@ rtc_error 2
 [v _ANSELA ANSELA `VEuc  1 e 1 @3896 ]
 "81
 [v _ANSELB ANSELB `VEuc  1 e 1 @3897 ]
-[s S309 . 1 `uc 1 . 1 0 :2:0 
+[s S260 . 1 `uc 1 . 1 0 :2:0 
 `uc 1 ANSC2 1 0 :1:2 
 `uc 1 ANSC3 1 0 :1:3 
 `uc 1 ANSC4 1 0 :1:4 
@@ -130,8 +128,8 @@ rtc_error 2
 `uc 1 ANSC7 1 0 :1:7 
 ]
 "147
-[u S317 . 1 `S309 1 . 1 0 ]
-[v _ANSELCbits ANSELCbits `VES317  1 e 1 @3898 ]
+[u S268 . 1 `S260 1 . 1 0 ]
+[v _ANSELCbits ANSELCbits `VES268  1 e 1 @3898 ]
 "182
 [v _ANSELD ANSELD `VEuc  1 e 1 @3899 ]
 [s S48 . 1 `uc 1 ANSE0 1 0 :1:0 
@@ -141,7 +139,7 @@ rtc_error 2
 "256
 [u S52 . 1 `S48 1 . 1 0 ]
 [v _ANSELEbits ANSELEbits `VES52  1 e 1 @3900 ]
-[s S337 . 1 `uc 1 RC0 1 0 :1:0 
+[s S288 . 1 `uc 1 RC0 1 0 :1:0 
 `uc 1 RC1 1 0 :1:1 
 `uc 1 RC2 1 0 :1:2 
 `uc 1 RC3 1 0 :1:3 
@@ -151,7 +149,7 @@ rtc_error 2
 `uc 1 RC7 1 0 :1:7 
 ]
 "6891
-[s S395 . 1 `uc 1 T1OSO 1 0 :1:0 
+[s S655 . 1 `uc 1 T1OSO 1 0 :1:0 
 `uc 1 T1OSI 1 0 :1:1 
 `uc 1 T5CKI 1 0 :1:2 
 `uc 1 SCK 1 0 :1:3 
@@ -160,7 +158,7 @@ rtc_error 2
 `uc 1 TX 1 0 :1:6 
 `uc 1 RX 1 0 :1:7 
 ]
-[s S404 . 1 `uc 1 P2B 1 0 :1:0 
+[s S664 . 1 `uc 1 P2B 1 0 :1:0 
 `uc 1 P2A 1 0 :1:1 
 `uc 1 P1A 1 0 :1:2 
 `uc 1 SCL 1 0 :1:3 
@@ -169,7 +167,7 @@ rtc_error 2
 `uc 1 CK 1 0 :1:6 
 `uc 1 DT 1 0 :1:7 
 ]
-[s S413 . 1 `uc 1 T1CKI 1 0 :1:0 
+[s S673 . 1 `uc 1 T1CKI 1 0 :1:0 
 `uc 1 CCP2 1 0 :1:1 
 `uc 1 CCP1 1 0 :1:2 
 `uc 1 SCK1 1 0 :1:3 
@@ -178,7 +176,7 @@ rtc_error 2
 `uc 1 TX1 1 0 :1:6 
 `uc 1 RX1 1 0 :1:7 
 ]
-[s S422 . 1 `uc 1 T3CKI 1 0 :1:0 
+[s S682 . 1 `uc 1 T3CKI 1 0 :1:0 
 `uc 1 . 1 0 :1:1 
 `uc 1 CTPLS 1 0 :1:2 
 `uc 1 SCL1 1 0 :1:3 
@@ -187,7 +185,7 @@ rtc_error 2
 `uc 1 CK1 1 0 :1:6 
 `uc 1 DT1 1 0 :1:7 
 ]
-[s S431 . 1 `uc 1 T3G 1 0 :1:0 
+[s S691 . 1 `uc 1 T3G 1 0 :1:0 
 `uc 1 . 1 0 :1:1 
 `uc 1 AN14 1 0 :1:2 
 `uc 1 AN15 1 0 :1:3 
@@ -196,12 +194,12 @@ rtc_error 2
 `uc 1 AN18 1 0 :1:6 
 `uc 1 AN19 1 0 :1:7 
 ]
-[s S440 . 1 `uc 1 . 1 0 :1:0 
+[s S700 . 1 `uc 1 . 1 0 :1:0 
 `uc 1 PA2 1 0 :1:1 
 `uc 1 PA1 1 0 :1:2 
 ]
-[u S444 . 1 `S337 1 . 1 0 `S395 1 . 1 0 `S404 1 . 1 0 `S413 1 . 1 0 `S422 1 . 1 0 `S431 1 . 1 0 `S440 1 . 1 0 ]
-[v _PORTCbits PORTCbits `VES444  1 e 1 @3970 ]
+[u S704 . 1 `S288 1 . 1 0 `S655 1 . 1 0 `S664 1 . 1 0 `S673 1 . 1 0 `S682 1 . 1 0 `S691 1 . 1 0 `S700 1 . 1 0 ]
+[v _PORTCbits PORTCbits `VES704  1 e 1 @3970 ]
 "7544
 [v _LATA LATA `VEuc  1 e 1 @3977 ]
 "7656
@@ -212,7 +210,7 @@ rtc_error 2
 [v _TRISA TRISA `VEuc  1 e 1 @3986 ]
 "8266
 [v _TRISB TRISB `VEuc  1 e 1 @3987 ]
-[s S328 . 1 `uc 1 TRISC0 1 0 :1:0 
+[s S279 . 1 `uc 1 TRISC0 1 0 :1:0 
 `uc 1 TRISC1 1 0 :1:1 
 `uc 1 TRISC2 1 0 :1:2 
 `uc 1 TRISC3 1 0 :1:3 
@@ -222,8 +220,8 @@ rtc_error 2
 `uc 1 TRISC7 1 0 :1:7 
 ]
 "8520
-[u S346 . 1 `S328 1 . 1 0 `S337 1 . 1 0 ]
-[v _TRISCbits TRISCbits `VES346  1 e 1 @3988 ]
+[u S297 . 1 `S279 1 . 1 0 `S288 1 . 1 0 ]
+[v _TRISCbits TRISCbits `VES297  1 e 1 @3988 ]
 "8710
 [v _TRISD TRISD `VEuc  1 e 1 @3989 ]
 [s S24 . 1 `uc 1 TRISE0 1 0 :1:0 
@@ -239,7 +237,7 @@ rtc_error 2
 ]
 [u S34 . 1 `S24 1 . 1 0 `S30 1 . 1 0 ]
 [v _TRISEbits TRISEbits `VES34  1 e 1 @3990 ]
-[s S511 . 1 `uc 1 TMR1IF 1 0 :1:0 
+[s S435 . 1 `uc 1 TMR1IF 1 0 :1:0 
 `uc 1 TMR2IF 1 0 :1:1 
 `uc 1 CCP1IF 1 0 :1:2 
 `uc 1 SSP1IF 1 0 :1:3 
@@ -248,14 +246,14 @@ rtc_error 2
 `uc 1 ADIF 1 0 :1:6 
 ]
 "9497
-[s S519 . 1 `uc 1 . 1 0 :3:0 
+[s S443 . 1 `uc 1 . 1 0 :3:0 
 `uc 1 SSPIF 1 0 :1:3 
 `uc 1 TXIF 1 0 :1:4 
 `uc 1 RCIF 1 0 :1:5 
 ]
-[u S524 . 1 `S511 1 . 1 0 `S519 1 . 1 0 ]
-[v _PIR1bits PIR1bits `VES524  1 e 1 @3998 ]
-[s S541 . 1 `uc 1 CCP2IF 1 0 :1:0 
+[u S448 . 1 `S435 1 . 1 0 `S443 1 . 1 0 ]
+[v _PIR1bits PIR1bits `VES448  1 e 1 @3998 ]
+[s S319 . 1 `uc 1 CCP2IF 1 0 :1:0 
 `uc 1 TMR3IF 1 0 :1:1 
 `uc 1 HLVDIF 1 0 :1:2 
 `uc 1 BCL1IF 1 0 :1:3 
@@ -265,23 +263,23 @@ rtc_error 2
 `uc 1 OSCFIF 1 0 :1:7 
 ]
 "9741
-[s S550 . 1 `uc 1 . 1 0 :2:0 
+[s S328 . 1 `uc 1 . 1 0 :2:0 
 `uc 1 LVDIF 1 0 :1:2 
 `uc 1 BCLIF 1 0 :1:3 
 ]
-[s S554 . 1 `uc 1 . 1 0 :6:0 
+[s S332 . 1 `uc 1 . 1 0 :6:0 
 `uc 1 CMIF 1 0 :1:6 
 ]
-[u S557 . 1 `S541 1 . 1 0 `S550 1 . 1 0 `S554 1 . 1 0 ]
-[v _PIR2bits PIR2bits `VES557  1 e 1 @4001 ]
+[u S335 . 1 `S319 1 . 1 0 `S328 1 . 1 0 `S332 1 . 1 0 ]
+[v _PIR2bits PIR2bits `VES335  1 e 1 @4001 ]
 "13182
 [v _T2CON T2CON `VEuc  1 e 1 @4026 ]
-[s S712 . 1 `uc 1 T2CKPS 1 0 :2:0 
+[s S875 . 1 `uc 1 T2CKPS 1 0 :2:0 
 `uc 1 TMR2ON 1 0 :1:2 
 `uc 1 T2OUTPS 1 0 :4:3 
 ]
 "13203
-[s S716 . 1 `uc 1 T2CKPS0 1 0 :1:0 
+[s S879 . 1 `uc 1 T2CKPS0 1 0 :1:0 
 `uc 1 T2CKPS1 1 0 :1:1 
 `uc 1 . 1 0 :1:2 
 `uc 1 T2OUTPS0 1 0 :1:3 
@@ -289,8 +287,8 @@ rtc_error 2
 `uc 1 T2OUTPS2 1 0 :1:5 
 `uc 1 T2OUTPS3 1 0 :1:6 
 ]
-[u S724 . 1 `S712 1 . 1 0 `S716 1 . 1 0 ]
-[v _T2CONbits T2CONbits `VES724  1 e 1 @4026 ]
+[u S887 . 1 `S875 1 . 1 0 `S879 1 . 1 0 ]
+[v _T2CONbits T2CONbits `VES887  1 e 1 @4026 ]
 "13253
 [v _PR2 PR2 `VEuc  1 e 1 @4027 ]
 "13273
@@ -365,7 +363,7 @@ rtc_error 2
 [v _ADRESH ADRESH `VEuc  1 e 1 @4036 ]
 "13733
 [v _SSP1CON2 SSP1CON2 `VEuc  1 e 1 @4037 ]
-[s S578 . 1 `uc 1 SEN 1 0 :1:0 
+[s S365 . 1 `uc 1 SEN 1 0 :1:0 
 `uc 1 RSEN 1 0 :1:1 
 `uc 1 PEN 1 0 :1:2 
 `uc 1 RCEN 1 0 :1:3 
@@ -375,7 +373,7 @@ rtc_error 2
 `uc 1 GCEN 1 0 :1:7 
 ]
 "13781
-[s S587 . 1 `uc 1 SEN1 1 0 :1:0 
+[s S374 . 1 `uc 1 SEN1 1 0 :1:0 
 `uc 1 ADMSK1 1 0 :1:1 
 `uc 1 ADMSK2 1 0 :1:2 
 `uc 1 ADMSK3 1 0 :1:3 
@@ -384,61 +382,119 @@ rtc_error 2
 `uc 1 ACKSTAT1 1 0 :1:6 
 `uc 1 GCEN1 1 0 :1:7 
 ]
-[s S596 . 1 `uc 1 . 1 0 :1:0 
+[s S383 . 1 `uc 1 . 1 0 :1:0 
 `uc 1 ADMSK11 1 0 :1:1 
 `uc 1 ADMSK21 1 0 :1:2 
 `uc 1 ADMSK31 1 0 :1:3 
 `uc 1 ADMSK4 1 0 :1:4 
 `uc 1 ADMSK5 1 0 :1:5 
 ]
-[s S603 . 1 `uc 1 . 1 0 :1:0 
+[s S390 . 1 `uc 1 . 1 0 :1:0 
 `uc 1 RSEN1 1 0 :1:1 
 `uc 1 PEN1 1 0 :1:2 
 `uc 1 RCEN1 1 0 :1:3 
 `uc 1 ADMSK41 1 0 :1:4 
 `uc 1 ADMSK51 1 0 :1:5 
 ]
-[u S610 . 1 `S578 1 . 1 0 `S587 1 . 1 0 `S596 1 . 1 0 `S603 1 . 1 0 ]
-[v _SSP1CON2bits SSP1CON2bits `VES610  1 e 1 @4037 ]
+[u S397 . 1 `S365 1 . 1 0 `S374 1 . 1 0 `S383 1 . 1 0 `S390 1 . 1 0 ]
+[v _SSP1CON2bits SSP1CON2bits `VES397  1 e 1 @4037 ]
 "14087
 [v _SSP1CON1 SSP1CON1 `VEuc  1 e 1 @4038 ]
-[s S264 . 1 `uc 1 SSPM 1 0 :4:0 
-`uc 1 CKP 1 0 :1:4 
-`uc 1 SSPEN 1 0 :1:5 
-`uc 1 SSPOV 1 0 :1:6 
-`uc 1 WCOL 1 0 :1:7 
-]
-"14122
-[s S270 . 1 `uc 1 SSPM0 1 0 :1:0 
-`uc 1 SSPM1 1 0 :1:1 
-`uc 1 SSPM2 1 0 :1:2 
-`uc 1 SSPM3 1 0 :1:3 
-]
-[s S275 . 1 `uc 1 SSPM01 1 0 :1:0 
-`uc 1 SSPM11 1 0 :1:1 
-`uc 1 SSPM21 1 0 :1:2 
-`uc 1 SSPM31 1 0 :1:3 
-`uc 1 CKP1 1 0 :1:4 
-`uc 1 SSPEN1 1 0 :1:5 
-`uc 1 SSPOV1 1 0 :1:6 
-`uc 1 WCOL1 1 0 :1:7 
-]
-[u S284 . 1 `S264 1 . 1 0 `S270 1 . 1 0 `S275 1 . 1 0 ]
-[v _SSP1CON1bits SSP1CON1bits `VES284  1 e 1 @4038 ]
 "14325
 [v _SSP1STAT SSP1STAT `VEuc  1 e 1 @4039 ]
+[s S466 . 1 `uc 1 . 1 0 :2:0 
+`uc 1 R_NOT_W 1 0 :1:2 
+]
+"14431
+[s S469 . 1 `uc 1 . 1 0 :5:0 
+`uc 1 D_NOT_A 1 0 :1:5 
+]
+[s S472 . 1 `uc 1 BF 1 0 :1:0 
+`uc 1 UA 1 0 :1:1 
+`uc 1 R_nW 1 0 :1:2 
+`uc 1 S 1 0 :1:3 
+`uc 1 P 1 0 :1:4 
+`uc 1 D_nA 1 0 :1:5 
+`uc 1 CKE 1 0 :1:6 
+`uc 1 SMP 1 0 :1:7 
+]
+[s S481 . 1 `uc 1 . 1 0 :2:0 
+`uc 1 R 1 0 :1:2 
+`uc 1 . 1 0 :2:3 
+`uc 1 D 1 0 :1:5 
+]
+[s S486 . 1 `uc 1 . 1 0 :2:0 
+`uc 1 W 1 0 :1:2 
+`uc 1 . 1 0 :2:3 
+`uc 1 A 1 0 :1:5 
+]
+[s S491 . 1 `uc 1 . 1 0 :2:0 
+`uc 1 nW 1 0 :1:2 
+`uc 1 . 1 0 :2:3 
+`uc 1 nA 1 0 :1:5 
+]
+[s S496 . 1 `uc 1 . 1 0 :2:0 
+`uc 1 R_W 1 0 :1:2 
+`uc 1 . 1 0 :2:3 
+`uc 1 D_A 1 0 :1:5 
+]
+[s S501 . 1 `uc 1 . 1 0 :2:0 
+`uc 1 NOT_WRITE 1 0 :1:2 
+]
+[s S504 . 1 `uc 1 . 1 0 :5:0 
+`uc 1 NOT_ADDRESS 1 0 :1:5 
+]
+[s S507 . 1 `uc 1 . 1 0 :2:0 
+`uc 1 nWRITE 1 0 :1:2 
+`uc 1 . 1 0 :2:3 
+`uc 1 nADDRESS 1 0 :1:5 
+]
+[s S512 . 1 `uc 1 BF1 1 0 :1:0 
+`uc 1 UA1 1 0 :1:1 
+`uc 1 I2C_READ 1 0 :1:2 
+`uc 1 I2C_START 1 0 :1:3 
+`uc 1 I2C_STOP 1 0 :1:4 
+`uc 1 DA 1 0 :1:5 
+`uc 1 CKE1 1 0 :1:6 
+`uc 1 SMP1 1 0 :1:7 
+]
+[s S521 . 1 `uc 1 . 1 0 :2:0 
+`uc 1 READ_WRITE 1 0 :1:2 
+`uc 1 START 1 0 :1:3 
+`uc 1 STOP 1 0 :1:4 
+`uc 1 DA1 1 0 :1:5 
+]
+[s S527 . 1 `uc 1 . 1 0 :2:0 
+`uc 1 RW 1 0 :1:2 
+`uc 1 START1 1 0 :1:3 
+`uc 1 STOP1 1 0 :1:4 
+`uc 1 DATA_ADDRESS 1 0 :1:5 
+]
+[s S533 . 1 `uc 1 . 1 0 :2:0 
+`uc 1 RW1 1 0 :1:2 
+`uc 1 . 1 0 :2:3 
+`uc 1 I2C_DAT 1 0 :1:5 
+]
+[s S538 . 1 `uc 1 . 1 0 :2:0 
+`uc 1 NOT_W 1 0 :1:2 
+]
+[s S541 . 1 `uc 1 . 1 0 :5:0 
+`uc 1 NOT_A 1 0 :1:5 
+]
+[u S544 . 1 `S466 1 . 1 0 `S469 1 . 1 0 `S472 1 . 1 0 `S481 1 . 1 0 `S486 1 . 1 0 `S491 1 . 1 0 `S496 1 . 1 0 `S501 1 . 1 0 `S504 1 . 1 0 `S507 1 . 1 0 `S512 1 . 1 0 `S521 1 . 1 0 `S527 1 . 1 0 `S533 1 . 1 0 `S538 1 . 1 0 `S541 1 . 1 0 ]
+[v _SSP1STATbits SSP1STATbits `VES544  1 e 1 @4039 ]
 "14955
 [v _SSP1ADD SSP1ADD `VEuc  1 e 1 @4040 ]
 "15209
 [v _SSP1BUF SSP1BUF `VEuc  1 e 1 @4041 ]
-[s S763 . 1 `uc 1 SCS 1 0 :2:0 
+[s S931 . 1 `uc 1 SCS 1 0 :2:0 
 `uc 1 HFIOFS 1 0 :1:2 
 `uc 1 OSTS 1 0 :1:3 
 `uc 1 IRCF 1 0 :3:4 
 `uc 1 IDLEN 1 0 :1:7 
 ]
 "16019
-[s S769 . 1 `uc 1 SCS0 1 0 :1:0 
+[s S937 . 1 `uc 1 SCS0 1 0 :1:0 
 `uc 1 SCS1 1 0 :1:1 
 `uc 1 IOFS 1 0 :1:2 
 `uc 1 . 1 0 :1:3 
@@ -446,24 +502,14 @@ rtc_error 2
 `uc 1 IRCF1 1 0 :1:5 
 `uc 1 IRCF2 1 0 :1:6 
 ]
-[u S777 . 1 `S763 1 . 1 0 `S769 1 . 1 0 ]
-[v _OSCCONbits OSCCONbits `VES777  1 e 1 @4051 ]
+[u S945 . 1 `S931 1 . 1 0 `S937 1 . 1 0 ]
+[v _OSCCONbits OSCCONbits `VES945  1 e 1 @4051 ]
 "10 /home/reece/repos/Final-Year/Embedded-System-Applications-Group/Code/real-time-embedded-control-system-development.X/lcd-display.c
-[v _clock_in_digits clock_in_digits `[2]uc  1 s 2 clock_in_digits ]
+[v _display_row display_row `[17]uc  1 s 17 display_row ]
 "11
-[v _dirty_clock dirty_clock `uc  1 s 1 dirty_clock ]
-"13
-[v _field field `[5]uc  1 s 5 field ]
-"16
-[v _position$F244 position `uc  1 s 1 position ]
-"52 /home/reece/repos/Final-Year/Embedded-System-Applications-Group/Code/real-time-embedded-control-system-development.X/rtc-clock.c
-[v _phase phase `E6136  1 s 1 phase ]
-"53
-[v _until_read until_read `ui  1 s 2 until_read ]
-"54
-[v _wait_ticks wait_ticks `uc  1 s 1 wait_ticks ]
-"55
-[v _candidate candidate `uc  1 s 1 candidate ]
+[v _displayed_row displayed_row `[16]uc  1 s 16 displayed_row ]
+"12
+[v _next_column next_column `uc  1 s 1 next_column ]
 "9 /home/reece/repos/Final-Year/Embedded-System-Applications-Group/Code/real-time-embedded-control-system-development.X/seven-segment-display.c
 [v _segments segments `C[10]uc  1 s 10 segments ]
 "12
@@ -472,27 +518,35 @@ rtc_error 2
 [v _frame frame `[4]uc  1 s 4 frame ]
 "14
 [v _position position `uc  1 s 1 position ]
-"41 /home/reece/repos/Final-Year/Embedded-System-Applications-Group/Code/real-time-embedded-control-system-development.X/main.c
+"33 /home/reece/repos/Final-Year/Embedded-System-Applications-Group/Code/real-time-embedded-control-system-development.X/main.c
 [v _main main `(v  1 e 1 0 ]
 {
-"44
-[v main@seconds seconds `uc  1 a 1 29 ]
-"45
-[v main@status status `E6140  1 a 1 28 ]
-"46
-[v main@raw raw `ui  1 a 2 23 ]
-"47
-[v main@celsius10 celsius10 `ui  1 a 2 26 ]
-"48
-[v main@sample_pending sample_pending `uc  1 a 1 30 ]
-"49
-[v main@elapsed_ms elapsed_ms `uc  1 a 1 25 ]
-"106
+"35
+[s S640 . 3 `uc 1 hours 1 0 `uc 1 minutes 1 1 `uc 1 seconds 1 2 ]
+[v main@current_time current_time `S640  1 a 3 68 ]
+"36
+[v main@status status `E6139  1 a 1 67 ]
+"37
+[v main@raw raw `ui  1 a 2 61 ]
+"38
+[v main@celsius10 celsius10 `ui  1 a 2 64 ]
+"39
+[v main@sample_pending sample_pending `uc  1 a 1 66 ]
+"40
+[v main@elapsed_ms elapsed_ms `uc  1 a 1 63 ]
+"61
+{
+[v main@F6161 F6161 `[9]uc  1 s 9 F6161 ]
+"62
+[v main@clock_text clock_text `[9]uc  1 a 9 52 ]
+"72
+}
+"109
 } 0
-"22
+"20
 [v _timer2_init timer2_init `(v  1 s 1 timer2_init ]
 {
-"33
+"31
 } 0
 "35 /home/reece/repos/Final-Year/Embedded-System-Applications-Group/Code/real-time-embedded-control-system-development.X/seven-segment-display.c
 [v _sevenseg_set_temperature sevenseg_set_temperature `(v  1 e 1 0 ]
@@ -510,26 +564,143 @@ rtc_error 2
 {
 "28
 } 0
-"57 /home/reece/repos/Final-Year/Embedded-System-Applications-Group/Code/real-time-embedded-control-system-development.X/rtc-clock.c
-[v _rtc_clock_tick rtc_clock_tick `(E6128  1 e 1 0 ]
+"257 /home/reece/repos/Final-Year/Embedded-System-Applications-Group/Code/real-time-embedded-control-system-development.X/rtc-clock.c
+[v _rtc_clock_tick rtc_clock_tick `(E6127  1 e 1 0 ]
 {
-[v rtc_clock_tick@seconds seconds `*.30uc  1 p 1 0 ]
-"112
-{
-"113
-[v rtc_clock_tick@bcd bcd `uc  1 a 1 3 ]
-"114
-[v rtc_clock_tick@tens tens `uc  1 a 1 4 ]
-"115
-[v rtc_clock_tick@ones ones `uc  1 a 1 5 ]
-"121
-}
-"136
+[s S640 . 3 `uc 1 hours 1 0 `uc 1 minutes 1 1 `uc 1 seconds 1 2 ]
+[v rtc_clock_tick@time time `*.30S640  1 p 1 46 ]
+"261
+[v rtc_clock_tick@time_due time_due `uc  1 s 1 time_due ]
+"262
+[v rtc_clock_tick@result result `E6127  1 a 1 47 ]
+"292
 } 0
-"23
+"170
+[v _read_time read_time `(E6127  1 s 1 read_time ]
+{
+[s S640 . 3 `uc 1 hours 1 0 `uc 1 minutes 1 1 `uc 1 seconds 1 2 ]
+[v read_time@time time `*.30S640  1 p 1 12 ]
+[v read_time@control control `uc  1 p 1 13 ]
+"172
+[v read_time@sec sec `uc  1 a 1 43 ]
+"173
+[v read_time@min min `uc  1 a 1 44 ]
+"174
+[v read_time@hour hour `uc  1 a 1 45 ]
+"178
+{
+[v read_time@spins spins `ui  1 a 2 15 ]
+}
+"182
+{
+[v read_time@spins_841 spins `ui  1 a 2 17 ]
+}
+"187
+{
+[v read_time@spins_842 spins `ui  1 a 2 19 ]
+}
+"191
+{
+[v read_time@spins_843 spins `ui  1 a 2 21 ]
+}
+"195
+{
+[v read_time@spins_844 spins `ui  1 a 2 23 ]
+}
+"200
+{
+[v read_time@spins_845 spins `ui  1 a 2 25 ]
+}
+"204
+{
+[v read_time@spins_846 spins `ui  1 a 2 27 ]
+}
+"208
+{
+[v read_time@spins_847 spins `ui  1 a 2 29 ]
+}
+"212
+{
+[v read_time@spins_848 spins `ui  1 a 2 31 ]
+}
+"216
+{
+[v read_time@spins_849 spins `ui  1 a 2 33 ]
+}
+"220
+{
+[v read_time@spins_850 spins `ui  1 a 2 35 ]
+}
+"223
+{
+[v read_time@spins_851 spins `ui  1 a 2 37 ]
+}
+"250
+{
+[v read_time@spins_857 spins `ui  1 a 2 39 ]
+}
+"255
+} 0
+"113
+[v _bcd_to_decimal bcd_to_decimal `(uc  1 s 1 bcd_to_decimal ]
+{
+[v bcd_to_decimal@bcd bcd `uc  1 p 1 wreg ]
+"115
+[v bcd_to_decimal@units units `uc  1 a 1 1 ]
+[v bcd_to_decimal@bcd bcd `uc  1 p 1 0 ]
+"122
+} 1
+"124
+[v _read_control read_control `(E6127  1 s 1 read_control ]
+{
+[v read_control@control control `*.30uc  1 p 1 0 ]
+"128
+{
+[v read_control@spins spins `ui  1 a 2 1 ]
+}
+"132
+{
+[v read_control@spins_818 spins `ui  1 a 2 3 ]
+}
+"137
+{
+[v read_control@spins_819 spins `ui  1 a 2 5 ]
+}
+"141
+{
+[v read_control@spins_820 spins `ui  1 a 2 7 ]
+}
+"145
+{
+[v read_control@spins_821 spins `ui  1 a 2 9 ]
+}
+"149
+{
+[v read_control@spins_822 spins `ui  1 a 2 11 ]
+}
+"154
+{
+[v read_control@spins_831 spins `ui  1 a 2 13 ]
+}
+"157
+{
+[v read_control@spins_832 spins `ui  1 a 2 15 ]
+}
+"163
+{
+[v read_control@spins_833 spins `ui  1 a 2 17 ]
+}
+"168
+} 0
+"104
 [v _rtc_clock_init rtc_clock_init `(v  1 e 1 0 ]
 {
-"44
+"111
+} 0
+"18
+[v _rtc_bus_init rtc_bus_init `(v  1 s 1 rtc_bus_init ]
+{
+"32
 } 0
 "45 /home/reece/repos/Final-Year/Embedded-System-Applications-Group/Code/real-time-embedded-control-system-development.X/lm35-temperature.c
 [v _lm35_start_sample lm35_start_sample `(v  1 e 1 0 ]
@@ -541,20 +712,23 @@ rtc_error 2
 {
 "38
 } 0
-"94 /home/reece/repos/Final-Year/Embedded-System-Applications-Group/Code/real-time-embedded-control-system-development.X/lcd-display.c
+"76 /home/reece/repos/Final-Year/Embedded-System-Applications-Group/Code/real-time-embedded-control-system-development.X/lcd-display.c
+[v _lcd_set_time lcd_set_time `(v  1 e 1 0 ]
+{
+[v lcd_set_time@clock_text clock_text `*.35Cuc  1 p 2 0 ]
+"78
+{
+[v lcd_set_time@digit digit `uc  1 a 1 4 ]
+"80
+}
+"81
+} 0
+"65
 [v _lcd_set_temperature lcd_set_temperature `(v  1 e 1 0 ]
 {
 [v lcd_set_temperature@tenths tenths `ui  1 p 2 12 ]
-"105
+"74
 } 0
-"107
-[v _lcd_seconds lcd_seconds `(v  1 e 1 0 ]
-{
-[v lcd_seconds@seconds seconds `uc  1 p 1 wreg ]
-"109
-[v lcd_seconds@seconds seconds `uc  1 p 1 16 ]
-"112
-} 1
 "7 /opt/microchip/xc8/v4.00/pic/sources/c99/common/lwmod.c
 [v ___lwmod __lwmod `(ui  1 e 2 0 ]
 {
@@ -575,37 +749,35 @@ rtc_error 2
 [v ___lwdiv@counter counter `uc  1 a 1 6 ]
 "30
 } 0
-"120 /home/reece/repos/Final-Year/Embedded-System-Applications-Group/Code/real-time-embedded-control-system-development.X/lcd-display.c
+"83 /home/reece/repos/Final-Year/Embedded-System-Applications-Group/Code/real-time-embedded-control-system-development.X/lcd-display.c
 [v _lcd_refresh lcd_refresh `(v  1 e 1 0 ]
 {
-"131
+"93
 } 0
-"51
+"40
 [v _lcd_init lcd_init `(v  1 e 1 0 ]
 {
-"53
-[v lcd_init@heading heading `*.31Cuc  1 a 1 5 ]
-"85
+"63
 } 0
-"30
+"26
 [v _lcd_write lcd_write `(v  1 s 1 lcd_write ]
 {
 [v lcd_write@value value `uc  1 p 1 wreg ]
 [v lcd_write@is_data is_data `uc  1 p 1 2 ]
-"32
+"28
 {
 [v lcd_write@value value `uc  1 p 1 3 ]
-"34
+"30
 }
-"42
+"38
 } 1
-"18
+"14
 [v _lcd_nibble lcd_nibble `(v  1 s 1 lcd_nibble ]
 {
 [v lcd_nibble@value value `uc  1 p 1 wreg ]
-"21
+"17
 [v lcd_nibble@value value `uc  1 p 1 1 ]
-"28
+"24
 } 1
 "15 /opt/microchip/xc8/v4.00/pic/sources/c99/common/Umul32.c
 [v ___lmul __lmul `(ul  1 e 4 0 ]

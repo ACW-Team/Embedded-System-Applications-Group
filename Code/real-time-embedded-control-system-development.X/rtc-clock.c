@@ -1,136 +1,292 @@
-/*Real-Time Clock (RTC)
-
-    Use an external RTC module such as the Click16 board to maintain accurate time.
-    Implement a heating window (for example 06:30?08:00) during which heating can operate. The selected Day or Night target applies only while heating is allowed.
-    Show the current time and date on the LCD. They must be updated from the RTC while the system runs.
-    Show the set alarm time in the menu. Allow the user to set the RTC time and date and the Day/Night changeover times using the buttons.
-    The RTC should keep time independently, without interrupting other tasks.
-
- * 
- * Notes 
- */
+#define _XTAL_FREQ 8000000UL
 
 #include <xc.h>
 #include "rtc-clock.h"
 
-/*
- * Assignment Task 3: Real-Time Clock
- * First stage from Diagrams.md: initialise I2C communication.
- *
- * PIC18F45K22, external 8 MHz oscillator.
- * MSSP1 uses RC3 for SCL and RC4 for SDA.
- */
-void rtc_clock_init(void)
-{
-    // Disable MSSP1 while configuring the peripheral.
-    SSP1CON1bits.SSPEN = 0;
+#define SET_CLOCK_ONCE 0
 
-    // Configure the clock and data pins for digital operation.
+// Give each I2C step a limit so a failed read can return to main.c.
+#define WAIT_WHILE(condition) do {                      \
+    unsigned int spins = 0;                             \
+    while (condition) {                                 \
+        if (PIR2bits.BCL1IF || ++spins >= 255u) {       \
+            goto bus_error;                             \
+        }                                               \
+    }                                                   \
+} while (0)
+
+static void rtc_bus_init(void)
+{
+    // Week 9 lab setup. RC3 is the clock and RC4 is the data line.
     ANSELCbits.ANSC3 = 0;
     ANSELCbits.ANSC4 = 0;
-
-    // Release both I2C lines. Pull-ups provide the idle high level.
     TRISCbits.TRISC3 = 1;
     TRISCbits.TRISC4 = 1;
 
-    // Standard-mode I2C at 100 kHz.
-    // SSP1ADD = (Fosc / (4 * I2C clock)) - 1
-    //         = (8000000 / (4 * 100000)) - 1 = 19
-    SSP1STAT = 0x80;       // Disable slew-rate control for standard mode
-    SSP1CON2 = 0x00;       // No transaction in progress
-    SSP1ADD = 19;
-
-    SSP1CON1 = 0x28;       // Enable MSSP1 in I2C master mode
+    PIR2bits.BCL1IF = 0;
+    SSP1CON1 = 0x00;
+    SSP1STAT = 0x80;
+    SSP1ADD = 19;           // 100 kHz I2C with the 8 MHz crystal.
+    SSP1CON2 = 0x00;
+    SSP1CON1 = 0x28;        // Enable MSSP1 in I2C master mode.
 }
 
-typedef enum {
-    idle, start_sent, write_address_sent, pointer_sent, restart_sent,
-    read_address_sent, receiving, nack_sent, stop_sent
-} bus_phase_t;
-
-
-static bus_phase_t phase;
-static unsigned int until_read;
-static unsigned char wait_ticks;
-static unsigned char candidate;
-
-rtc_results rtc_clock_tick(unsigned char *seconds)
+#if SET_CLOCK_ONCE
+static rtc_results set_lab_time(void)
 {
-    if (until_read != 0u){
-        --until_read;
-    }
-    
-    if (phase == idle){
-        if (until_read != 0u) return rtc_pending;
-        until_read = 1000u;
-        candidate = 0xffu;
-        if (!PORTCbits.RC3 || !PORTCbits.RC4) return rtc_error;
-        PIR1bits.SSP1IF = 0;
-        PIR2bits.BCL1IF = 0;
-        SSP1CON2bits.SEN = 1;
-        phase = start_sent;
-        wait_ticks = 0;
-        return rtc_pending;
-    }
-    
-    if (PIR2bits.BCL1IF || SSP1CON1bits.WCOL || SSP1CON1bits.SSPOV ||
-        ++wait_ticks >= 20u) {
-        rtc_clock_init();
-        phase = idle;
-        return rtc_error;
-    }
-    if (!PIR1bits.SSP1IF) return rtc_pending;
+    // Select register F and set the clock to 24-hour mode.
+    SSP1CON2bits.SEN = 1;
+    WAIT_WHILE(SSP1CON2bits.SEN);
 
     PIR1bits.SSP1IF = 0;
-    wait_ticks = 0;
-    switch (phase) {
-    case start_sent:
-        SSP1BUF = 0x64;  // 7-bit address 0x32, write
-        phase = write_address_sent;
-        break;
-    case write_address_sent:
-    case pointer_sent:
-    case read_address_sent:
-        if (SSP1CON2bits.ACKSTAT) {
-            SSP1CON2bits.PEN = 1;
-            phase = stop_sent;
-        } else if (phase == write_address_sent) {
-            SSP1BUF = 0x00;  // Seconds register and transfer format 0
-            phase = pointer_sent;
-        } else if (phase == pointer_sent) {
-            SSP1CON2bits.RSEN = 1;
-            phase = restart_sent;
-        } else {
-            SSP1CON2bits.RCEN = 1;
-            phase = receiving;
-        }
-        break;
-    case restart_sent:
-        SSP1BUF = 0x65;  // Same device, read
-        phase = read_address_sent;
-        break;
-    case receiving: {
-        unsigned char bcd = SSP1BUF;
-        unsigned char tens = bcd >> 4;
-        unsigned char ones = bcd & 0x0f;
-        if (tens <= 5u && ones <= 9u) candidate = tens * 10u + ones;
-        SSP1CON2bits.ACKDT = 1;  // Final byte: NACK then STOP
-        SSP1CON2bits.ACKEN = 1;
-        phase = nack_sent;
-        break;
+    SSP1BUF = 0x64;
+    WAIT_WHILE(!PIR1bits.SSP1IF);
+    if (SSP1CON2bits.ACKSTAT) goto no_ack;
+
+    PIR1bits.SSP1IF = 0;
+    SSP1BUF = 0xF0;
+    WAIT_WHILE(!PIR1bits.SSP1IF);
+    if (SSP1CON2bits.ACKSTAT) goto no_ack;
+
+    PIR1bits.SSP1IF = 0;
+    SSP1BUF = 0x20;
+    WAIT_WHILE(!PIR1bits.SSP1IF);
+    if (SSP1CON2bits.ACKSTAT) goto no_ack;
+
+    SSP1CON2bits.PEN = 1;
+    WAIT_WHILE(SSP1CON2bits.PEN);
+    __delay_us(100);
+
+    // Start at register 0 and write seconds, minutes and hours in BCD.
+    SSP1CON2bits.SEN = 1;
+    WAIT_WHILE(SSP1CON2bits.SEN);
+
+    PIR1bits.SSP1IF = 0;
+    SSP1BUF = 0x64;
+    WAIT_WHILE(!PIR1bits.SSP1IF);
+    if (SSP1CON2bits.ACKSTAT) goto no_ack;
+
+    PIR1bits.SSP1IF = 0;
+    SSP1BUF = 0x00;        // Start at the seconds register.
+    WAIT_WHILE(!PIR1bits.SSP1IF);
+    if (SSP1CON2bits.ACKSTAT) goto no_ack;
+
+    PIR1bits.SSP1IF = 0;
+    SSP1BUF = 0x00;        // 00 seconds.
+    WAIT_WHILE(!PIR1bits.SSP1IF);
+    if (SSP1CON2bits.ACKSTAT) goto no_ack;
+
+    PIR1bits.SSP1IF = 0;
+    SSP1BUF = 0x34;        // 34 minutes.
+    WAIT_WHILE(!PIR1bits.SSP1IF);
+    if (SSP1CON2bits.ACKSTAT) goto no_ack;
+
+    PIR1bits.SSP1IF = 0;
+    SSP1BUF = 0x12;        // 12 hours.
+    WAIT_WHILE(!PIR1bits.SSP1IF);
+    if (SSP1CON2bits.ACKSTAT) goto no_ack;
+
+    SSP1CON2bits.PEN = 1;
+    WAIT_WHILE(SSP1CON2bits.PEN);
+    __delay_us(100);
+    return rtc_ready;
+
+no_ack:
+    SSP1CON2bits.PEN = 1;
+    WAIT_WHILE(SSP1CON2bits.PEN);
+
+bus_error:
+    rtc_bus_init();
+    return rtc_error;
+}
+#endif
+
+void rtc_clock_init(void)
+{
+    rtc_bus_init();
+
+#if SET_CLOCK_ONCE
+    (void)set_lab_time();
+#endif
+}
+
+static unsigned char bcd_to_decimal(unsigned char bcd)
+{
+    unsigned char units = bcd & 0x0Fu;
+
+    if (units > 9u) {
+        return 255u;
     }
-    case nack_sent:
-        SSP1CON2bits.PEN = 1;
-        phase = stop_sent;
-        break;
-    case stop_sent:
-        phase = idle;
-        if (candidate > 59u) return rtc_error;
-        *seconds = candidate;
-        return rtc_ready;
-    default:
-        phase = idle;
+
+    return (bcd >> 4) * 10u + units;
+}
+
+static rtc_results read_control(unsigned char *control)
+{
+    // Register F holds the oscillator-stop flag and the hour mode.
+    SSP1CON2bits.SEN = 1;
+    WAIT_WHILE(SSP1CON2bits.SEN);
+
+    PIR1bits.SSP1IF = 0;
+    SSP1BUF = 0x64;
+    WAIT_WHILE(!PIR1bits.SSP1IF);
+    if (SSP1CON2bits.ACKSTAT) goto no_ack;
+
+    PIR1bits.SSP1IF = 0;
+    SSP1BUF = 0xF0;
+    WAIT_WHILE(!PIR1bits.SSP1IF);
+    if (SSP1CON2bits.ACKSTAT) goto no_ack;
+
+    SSP1CON2bits.RSEN = 1;
+    WAIT_WHILE(SSP1CON2bits.RSEN);
+
+    PIR1bits.SSP1IF = 0;
+    SSP1BUF = 0x65;
+    WAIT_WHILE(!PIR1bits.SSP1IF);
+    if (SSP1CON2bits.ACKSTAT) goto no_ack;
+
+    SSP1CON2bits.RCEN = 1;
+    WAIT_WHILE(!SSP1STATbits.BF);
+    *control = SSP1BUF;
+
+    SSP1CON2bits.ACKDT = 1;    // Final byte, so send a NACK.
+    SSP1CON2bits.ACKEN = 1;
+    WAIT_WHILE(SSP1CON2bits.ACKEN);
+
+    SSP1CON2bits.PEN = 1;
+    WAIT_WHILE(SSP1CON2bits.PEN);
+
+    return (*control & 0x10u) ? rtc_unset : rtc_ready;
+
+no_ack:
+    SSP1CON2bits.PEN = 1;
+    WAIT_WHILE(SSP1CON2bits.PEN);
+
+bus_error:
+    rtc_bus_init();
+    return rtc_error;
+}
+
+static rtc_results read_time(rtc_time *time, unsigned char control)
+{
+    unsigned char sec;
+    unsigned char min;
+    unsigned char hour;
+
+    // Week 9 read sequence. Select register 0, then issue a repeated START.
+    SSP1CON2bits.SEN = 1;
+    WAIT_WHILE(SSP1CON2bits.SEN);
+
+    PIR1bits.SSP1IF = 0;
+    SSP1BUF = 0x64;
+    WAIT_WHILE(!PIR1bits.SSP1IF);
+    if (SSP1CON2bits.ACKSTAT) goto no_ack;
+
+    PIR1bits.SSP1IF = 0;
+    SSP1BUF = 0x00;
+    WAIT_WHILE(!PIR1bits.SSP1IF);
+    if (SSP1CON2bits.ACKSTAT) goto no_ack;
+
+    SSP1CON2bits.RSEN = 1;
+    WAIT_WHILE(SSP1CON2bits.RSEN);
+
+    PIR1bits.SSP1IF = 0;
+    SSP1BUF = 0x65;
+    WAIT_WHILE(!PIR1bits.SSP1IF);
+    if (SSP1CON2bits.ACKSTAT) goto no_ack;
+
+    // Read seconds and acknowledge so the RTC sends minutes next.
+    SSP1CON2bits.RCEN = 1;
+    WAIT_WHILE(!SSP1STATbits.BF);
+    sec = SSP1BUF;
+    SSP1CON2bits.ACKDT = 0;
+    SSP1CON2bits.ACKEN = 1;
+    WAIT_WHILE(SSP1CON2bits.ACKEN);
+
+    // Read minutes and acknowledge so the RTC sends hours next.
+    SSP1CON2bits.RCEN = 1;
+    WAIT_WHILE(!SSP1STATbits.BF);
+    min = SSP1BUF;
+    SSP1CON2bits.ACKDT = 0;
+    SSP1CON2bits.ACKEN = 1;
+    WAIT_WHILE(SSP1CON2bits.ACKEN);
+
+    // Hours are the final byte. Send a NACK and finish the transfer.
+    SSP1CON2bits.RCEN = 1;
+    WAIT_WHILE(!SSP1STATbits.BF);
+    hour = SSP1BUF;
+    SSP1CON2bits.ACKDT = 1;
+    SSP1CON2bits.ACKEN = 1;
+    WAIT_WHILE(SSP1CON2bits.ACKEN);
+
+    SSP1CON2bits.PEN = 1;
+    WAIT_WHILE(SSP1CON2bits.PEN);
+    __delay_us(100);
+
+    time->seconds = bcd_to_decimal(sec);
+    time->minutes = bcd_to_decimal(min);
+
+    if (control & 0x20u) {
+        time->hours = bcd_to_decimal(hour);
+    } else {
+        // Convert a 12-hour reading to the 24-hour format used on the LCD.
+        time->hours = bcd_to_decimal(hour & 0x1Fu);
+
+        if (time->hours < 1u || time->hours > 12u) {
+            return rtc_error;
+        }
+
+        time->hours = time->hours % 12u + ((hour & 0x20u) ? 12u : 0u);
+    }
+
+    if (time->hours > 23u || time->minutes > 59u || time->seconds > 59u) {
         return rtc_error;
     }
+
+    return rtc_ready;
+
+no_ack:
+    SSP1CON2bits.PEN = 1;
+    WAIT_WHILE(SSP1CON2bits.PEN);
+
+bus_error:
+    rtc_bus_init();
+    return rtc_error;
+}
+
+rtc_results rtc_clock_tick(rtc_time *time)
+{
+    static unsigned int ticks_left;
+    static unsigned char clock_control;
+    static unsigned char time_due;
+    rtc_results result;
+
+    if (ticks_left) {
+        --ticks_left;
+    }
+
+    // The previous tick read the control register. This tick reads the time.
+    if (time_due) {
+        time_due = 0;
+        return read_time(time, clock_control);
+    }
+
+    if (ticks_left) {
+        return rtc_pending;
+    }
+
+    ticks_left = 1000u;
+
+    // Both I2C lines should be high before starting a transfer.
+    if (!PORTCbits.RC3 || !PORTCbits.RC4) {
+        return rtc_error;
+    }
+
+    result = read_control(&clock_control);
+    if (result != rtc_ready) {
+        return result;
+    }
+
+    time_due = 1;
     return rtc_pending;
 }
