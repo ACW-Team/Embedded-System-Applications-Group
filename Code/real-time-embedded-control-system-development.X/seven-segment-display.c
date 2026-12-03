@@ -3,13 +3,13 @@
 
 /* Week 5 lab mapping task 2 resuing week 4 lab to display the segemnets, holding PORTD petter from 0-9
  * Enabaling physical digits from left to right; RA3 ro RA0
- */ 
+ */
 
 
 static const unsigned char segments[] = {
     0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F
 };
-static const unsigned char enables[] = {8, 4, 2, 1};
+static const unsigned char enables[] = { 8, 4, 2, 1 };
 static unsigned char frame[4];
 static unsigned char position;
 

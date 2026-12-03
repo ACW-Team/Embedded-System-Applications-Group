@@ -6,9 +6,12 @@
 #define LCD_RS 0x10u    // RB4 selects a command or character.
 #define LCD_E  0x20u    // RB5 enables the LCD write.
 
-// The first eight positions hold the temperature and the last eight hold the time.
-static char display_row[] = " --.- C --:--:--";
-static char displayed_row[16];
+// Each string is one 16-character LCD row.
+static char display_row[] =
+" --.- C --:--:--"
+"Date: --/--/----";
+
+static char displayed_row[32];
 static unsigned char next_column;
 
 static void lcd_nibble(unsigned char value)
@@ -27,7 +30,8 @@ static void lcd_write(unsigned char value, unsigned char is_data)
 {
     if (is_data) {
         LATB |= LCD_RS;
-    } else {
+    }
+    else {
         LATB &= ~LCD_RS;
     }
 
@@ -80,14 +84,58 @@ void lcd_set_time(const char clock_text[8])
     }
 }
 
+void lcd_set_date(unsigned char day, unsigned char month, unsigned char year)
+{
+    static const unsigned char month_days[] = {
+        31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31
+    };
+
+    unsigned char max_day = 0;
+    char* date = &display_row[22];   // Row 2, directly after "Date: ".
+
+    if (month >= 1u && month <= 12u && year <= 99u) {
+        max_day = month_days[month - 1u];
+
+        if (month == 2u && year % 4u == 0u) {
+            max_day = 29u;
+        }
+    }
+
+    if (day == 0u || day > max_day) {
+        const char* blank = "--/--/----";
+
+        for (unsigned char i = 0; i < 10u; i++) {
+            date[i] = blank[i];
+        }
+
+        return;
+    }
+
+    date[0] = '0' + day / 10u;
+    date[1] = '0' + day % 10u;
+    date[2] = '/';
+    date[3] = '0' + month / 10u;
+    date[4] = '0' + month % 10u;
+    date[5] = '/';
+    date[6] = '2';
+    date[7] = '0';
+    date[8] = '0' + year / 10u;
+    date[9] = '0' + year % 10u;
+}
+
 void lcd_refresh(void)
 {
-    // Check one position per tick. The other characters stay visible.
+    unsigned char address;
+
     if (display_row[next_column] != displayed_row[next_column]) {
-        lcd_write(0x80u + next_column, 0);
+        // The parallel LCD uses 0x80 for row 1 and 0xC0 for row 2.
+        address = next_column < 16u ? 0x80u : 0xC0u;
+        address += next_column % 16u;
+
+        lcd_write(address, 0);
         lcd_write(display_row[next_column], 1);
         displayed_row[next_column] = display_row[next_column];
     }
 
-    next_column = (next_column + 1u) % 16u;
+    next_column = (next_column + 1u) % 32u;
 }

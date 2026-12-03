@@ -1,6 +1,9 @@
 {
   "ExpandedNodes": [
-    ""
+    "",
+    "\\Code",
+    "\\Code\\real-time-embedded-control-system-development.X"
   ],
+  "SelectedNode": "\\Code\\real-time-embedded-control-system-development.X\\main.c",
   "PreviewInSolutionExplorer": false
 }

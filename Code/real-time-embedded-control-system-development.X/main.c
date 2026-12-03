@@ -69,14 +69,18 @@ void main(void)
                 clock_text[7] += current_time.seconds % 10u;
 
                 lcd_set_time(clock_text);
+                lcd_set_date(current_time.day, current_time.month,
+                    current_time.year);
             }
 
             if (status == rtc_error) {
                 lcd_set_time("--:--:--");
+                lcd_set_date(0, 0, 0);
             }
 
             if (status == rtc_unset) {
                 lcd_set_time("SET TIME");
+                lcd_set_date(0, 0, 0);
             }
 
             elapsed_ms++;

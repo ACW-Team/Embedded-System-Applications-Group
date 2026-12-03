@@ -89,6 +89,7 @@ static rtc_results set_lab_time(void)
     SSP1CON2bits.PEN = 1;
     WAIT_WHILE(SSP1CON2bits.PEN);
     __delay_us(100);
+
     return rtc_ready;
 
 no_ack:
@@ -121,7 +122,7 @@ static unsigned char bcd_to_decimal(unsigned char bcd)
     return (bcd >> 4) * 10u + units;
 }
 
-static rtc_results read_control(unsigned char *control)
+static rtc_results read_control(unsigned char* control)
 {
     // Register F holds the oscillator-stop flag and the hour mode.
     SSP1CON2bits.SEN = 1;
@@ -167,8 +168,9 @@ bus_error:
     return rtc_error;
 }
 
-static rtc_results read_time(rtc_time *time, unsigned char control)
+static rtc_results read_time(rtc_time* time, unsigned char control)
 {
+    unsigned char calendar[7];
     unsigned char sec;
     unsigned char min;
     unsigned char hour;
@@ -195,40 +197,34 @@ static rtc_results read_time(rtc_time *time, unsigned char control)
     WAIT_WHILE(!PIR1bits.SSP1IF);
     if (SSP1CON2bits.ACKSTAT) goto no_ack;
 
-    // Read seconds and acknowledge so the RTC sends minutes next.
-    SSP1CON2bits.RCEN = 1;
-    WAIT_WHILE(!SSP1STATbits.BF);
-    sec = SSP1BUF;
-    SSP1CON2bits.ACKDT = 0;
-    SSP1CON2bits.ACKEN = 1;
-    WAIT_WHILE(SSP1CON2bits.ACKEN);
+    // Read seconds, minutes, hours, weekday, day, month and year.
+    for (unsigned char i = 0; i < 7u; i++) {
+        SSP1CON2bits.RCEN = 1;
+        WAIT_WHILE(!SSP1STATbits.BF);
 
-    // Read minutes and acknowledge so the RTC sends hours next.
-    SSP1CON2bits.RCEN = 1;
-    WAIT_WHILE(!SSP1STATbits.BF);
-    min = SSP1BUF;
-    SSP1CON2bits.ACKDT = 0;
-    SSP1CON2bits.ACKEN = 1;
-    WAIT_WHILE(SSP1CON2bits.ACKEN);
+        calendar[i] = SSP1BUF;
 
-    // Hours are the final byte. Send a NACK and finish the transfer.
-    SSP1CON2bits.RCEN = 1;
-    WAIT_WHILE(!SSP1STATbits.BF);
-    hour = SSP1BUF;
-    SSP1CON2bits.ACKDT = 1;
-    SSP1CON2bits.ACKEN = 1;
-    WAIT_WHILE(SSP1CON2bits.ACKEN);
+        // ACK the first six bytes. NACK the year, which is the final byte.
+        SSP1CON2bits.ACKDT = (i == 6u);
+        SSP1CON2bits.ACKEN = 1;
+        WAIT_WHILE(SSP1CON2bits.ACKEN);
+    }
 
     SSP1CON2bits.PEN = 1;
     WAIT_WHILE(SSP1CON2bits.PEN);
     __delay_us(100);
+
+    sec = calendar[0];
+    min = calendar[1];
+    hour = calendar[2];
 
     time->seconds = bcd_to_decimal(sec);
     time->minutes = bcd_to_decimal(min);
 
     if (control & 0x20u) {
         time->hours = bcd_to_decimal(hour);
-    } else {
+    }
+    else {
         // Convert a 12-hour reading to the 24-hour format used on the LCD.
         time->hours = bcd_to_decimal(hour & 0x1Fu);
 
@@ -243,6 +239,11 @@ static rtc_results read_time(rtc_time *time, unsigned char control)
         return rtc_error;
     }
 
+    // Register 3 contains the weekday. The calendar date starts at register 4.
+    time->day = bcd_to_decimal(calendar[4]);
+    time->month = bcd_to_decimal(calendar[5]);
+    time->year = bcd_to_decimal(calendar[6]);
+
     return rtc_ready;
 
 no_ack:
@@ -254,7 +255,7 @@ bus_error:
     return rtc_error;
 }
 
-rtc_results rtc_clock_tick(rtc_time *time)
+rtc_results rtc_clock_tick(rtc_time* time)
 {
     static unsigned int ticks_left;
     static unsigned char clock_control;

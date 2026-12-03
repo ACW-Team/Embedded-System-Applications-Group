@@ -1,1 +1,21 @@
-/Code/real-time-embedded-control-system-development.X/build/
+cat >> .gitignore <<'EOF'
+
+# Visual Studio
+.vs/
+
+# MPLAB X generated files
+**/build/
+**/dist/
+**/nbproject/private/
+
+# Compiled files
+*.o
+*.obj
+*.p1
+*.d
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+EOF

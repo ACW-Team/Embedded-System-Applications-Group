@@ -12,9 +12,12 @@ typedef struct {
     unsigned char hours;
     unsigned char minutes;
     unsigned char seconds;
+    unsigned char day;
+    unsigned char month;
+    unsigned char year;
 } rtc_time;
 
 void rtc_clock_init(void);
-rtc_results rtc_clock_tick(rtc_time *time);
+rtc_results rtc_clock_tick(rtc_time* time);
 
 #endif
