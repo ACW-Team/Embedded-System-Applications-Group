@@ -1,12 +1,110 @@
-#define _XTAL_FREQ 8000000UL
+#include <xc.h> 
+#define _XTAL_FREQ 8000000UL 
+#include "lcd-display.h" 
 
-#include <xc.h>
-#include "lcd-display.h"
+#define LCD_DATA 0x0F  // RB0-RB3 carry D4-D7 
+#define LCD_RS   0x10  // RB4 (0x10) 
+#define LCD_E    0x20  // RB5 (0x20) 
 
-#define LCD_RS 0x10u    // RB4 selects a command or character.
-#define LCD_E  0x20u    // RB5 enables the LCD write.
+#define DELAY_US(n) __delay_us(n) 
+#define DELAY_MS(n) __delay_ms(n) 
 
-// Each string is one 16-character LCD row.
+void lcd_strobe(void) 
+{ 
+    LATB |= LCD_E; 
+    DELAY_US(2);       // E high, comfortably long enough (> 450 ns) 
+    LATB &= ~LCD_E;    // Falling edge latches the nibble 
+    DELAY_US(2);       // Settle before next operation 
+} 
+ 
+void lcd_nibble(unsigned char n) 
+{ 
+    // Clear data bits 0-3, preserve RS (bit 4) and E (bit 5), insert nibble 
+    LATB = (LATB & ~LCD_DATA) | (n & LCD_DATA); 
+    lcd_strobe(); 
+} 
+ 
+void lcd_send(unsigned char value, unsigned char rs)
+{
+    if (rs) LATB |= LCD_RS; else LATB &= ~LCD_RS; 
+    lcd_nibble(value >> 4);   // High nibble first, always 
+    lcd_nibble(value);        // Low nibble second 
+    DELAY_US(50);             // Standard instructions require ~37 us 
+} 
+ 
+#define lcd_cmd(c)  lcd_send((c), 0) 
+#define lcd_char(c) lcd_send((c), 1) 
+ 
+void lcd_init(void) 
+{ 
+    ANSELB = 0x00;            // PORTB digital. Do this first, always! 
+    TRISB  = 0x00;            // RB0-RB5 outputs 
+    LATB   = 0x00; 
+ 
+    DELAY_MS(50);             // Controller's own power-up reset (> 15 ms) 
+ 
+    // Three 8-bit function-set writes force known state from any mode 
+    lcd_nibble(0x03); DELAY_MS(5);     // 0x30 in 8-bit mode (wait > 4.1 ms) 
+    lcd_nibble(0x03); DELAY_US(150);   // wait > 100 us 
+    lcd_nibble(0x03); DELAY_US(150); 
+    lcd_nibble(0x02); DELAY_US(150);   // Hand over to 4-bit mode! 
+ 
+    // Standard 4-bit configuration 
+    lcd_cmd(0x28);            // 4-bit interface, two lines, 5x8 font 
+    lcd_cmd(0x0C);            // Display on, cursor off, no blink 
+    lcd_cmd(0x06);            // Entry mode: advance right 
+    lcd_cmd(0x01);            // Clear display 
+    DELAY_MS(2);              // Clear is slow: wait > 1.5 ms required! 
+} 
+
+void lcd_puts(const char *s) 
+{ 
+    while (*s) 
+    { 
+        //lcd_char(*s);         // Send current character 
+        lcd_send((*s), 1);
+        s++;                  // Step to next character 
+    } 
+} 
+
+void lcd_uint(unsigned int v, unsigned char width) 
+{ 
+    char buf[6]; 
+    signed char i = 0; 
+ 
+    do { 
+        buf[i] = (char)('0' + (v % 10u));  // Least significant digit first 
+        i++; 
+        v /= 10u; 
+    } while (v != 0u);                      // do-while ensures 0 prints '0' 
+ 
+    while (i < (signed char)width) {        // Pad with leading spaces to fixed field 
+        buf[i] = ' '; 
+        i++; 
+    } 
+ 
+    while (i > 0) {                         // Send buffer in reverse reading order 
+        i--; 
+        lcd_char(buf[i]); 
+    } 
+}
+
+void lcd_goto(unsigned char row, unsigned char col) 
+{
+    unsigned char entry = (row == 0) ? 0x00 : 0x40; 
+    lcd_cmd(0x80 | (entry + col)); 
+}
+
+void lcd_tenths(unsigned int t) 
+{
+    lcd_uint(t / 10u, 2);               
+    // Whole part (e.g. 234 / 10 = 23) 
+    lcd_char('.');                    
+      // Decimal point 
+    lcd_char((char)('0' + (t % 10u)));  // Fractional tenths digit (234 % 10 = 4) 
+}
+
+// RH: Live temperature, RTC and schedule display.
 static char display_row[] =
     " --.- C --:--:--"
     "Date: --/--/----";
@@ -14,61 +112,9 @@ static char display_row[] =
 static char displayed_row[32];
 static unsigned char next_column;
 
-static void lcd_nibble(unsigned char value)
-{
-    // Put four data bits on RB0-RB3 and keep the other PORTB outputs.
-    LATB = (LATB & 0xF0u) | (value & 0x0Fu);
-    __delay_us(1);
-
-    LATB |= LCD_E;
-    __delay_us(2);
-    LATB &= ~LCD_E;
-    __delay_us(2);
-}
-
-static void lcd_write(unsigned char value, unsigned char is_data)
-{
-    if (is_data) {
-        LATB |= LCD_RS;
-    } else {
-        LATB &= ~LCD_RS;
-    }
-
-    // The Week 7 LCD takes the upper four bits first.
-    lcd_nibble(value >> 4);
-    lcd_nibble(value);
-    __delay_us(50);
-}
-
-void lcd_init(void)
-{
-    // Adapted from Wiktor's Week 7 lab for the parallel LCD on PORTB.
-    ANSELB &= 0xC0u;
-    LATB &= 0xC0u;
-    TRISB &= 0xC0u;
-
-    __delay_ms(50);
-
-    lcd_nibble(0x03);
-    __delay_ms(5);
-    lcd_nibble(0x03);
-    __delay_us(150);
-    lcd_nibble(0x03);
-    __delay_us(150);
-    lcd_nibble(0x02);
-    __delay_us(150);
-
-    lcd_write(0x28, 0);    // Use four data lines and two display rows.
-    lcd_write(0x0C, 0);    // Turn the display on and hide the cursor.
-    lcd_write(0x06, 0);    // Move right after writing a character.
-    lcd_write(0x01, 0);    // Clear the display once at startup.
-    __delay_ms(2);
-}
-
 void lcd_set_temperature(unsigned int tenths)
 {
-    // Based on Week 7 integer formatting. A reading of 249 displays as " 24.9".
-    // Leading spaces clear old digits when the reading gets shorter.
+
     display_row[0] = tenths >= 1000u ? '0' + tenths / 1000u : ' ';
     display_row[1] = tenths >= 100u ? '0' + (tenths / 100u) % 10u : ' ';
     display_row[2] = '0' + (tenths / 10u) % 10u;
@@ -90,7 +136,7 @@ void lcd_set_date(unsigned char day, unsigned char month, unsigned char year)
     };
 
     unsigned char max_day = 0;
-    char *date = &display_row[22];   // Row 2, directly after "Date: ".
+    char *date = &display_row[22];
 
     if (month >= 1u && month <= 12u && year <= 99u) {
         max_day = month_days[month - 1u];
@@ -136,7 +182,6 @@ void lcd_set_schedule(unsigned char day_mode,
         mode = "NGT";
     }
 
-    // First six characters of row 2. The date starts at index 22.
     display_row[16] = mode[0];
     display_row[17] = mode[1];
     display_row[18] = mode[2];
@@ -145,19 +190,21 @@ void lcd_set_schedule(unsigned char day_mode,
     display_row[21] = ' ';
 }
 
+// The menu has overwritten the physical LCD. Restore both live rows.
+void lcd_redraw_home(void)
+{
+    for (unsigned char i = 0; i < 32u; i++) {
+        displayed_row[i] = '\0';
+    }
+    next_column = 0;
+}
+
 void lcd_refresh(void)
 {
-    unsigned char address;
-
     if (display_row[next_column] != displayed_row[next_column]) {
-        // The parallel LCD uses 0x80 for row 1 and 0xC0 for row 2.
-        address = next_column < 16u ? 0x80u : 0xC0u;
-        address += next_column % 16u;
-
-        lcd_write(address, 0);
-        lcd_write(display_row[next_column], 1);
+        lcd_goto(next_column / 16u, next_column % 16u);
+        lcd_send(display_row[next_column], 1);
         displayed_row[next_column] = display_row[next_column];
     }
-
     next_column = (next_column + 1u) % 32u;
 }
