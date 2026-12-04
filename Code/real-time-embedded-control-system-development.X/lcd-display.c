@@ -8,8 +8,8 @@
 
 // Each string is one 16-character LCD row.
 static char display_row[] =
-" --.- C --:--:--"
-"Date: --/--/----";
+    " --.- C --:--:--"
+    "Date: --/--/----";
 
 static char displayed_row[32];
 static unsigned char next_column;
@@ -30,8 +30,7 @@ static void lcd_write(unsigned char value, unsigned char is_data)
 {
     if (is_data) {
         LATB |= LCD_RS;
-    }
-    else {
+    } else {
         LATB &= ~LCD_RS;
     }
 
@@ -91,7 +90,7 @@ void lcd_set_date(unsigned char day, unsigned char month, unsigned char year)
     };
 
     unsigned char max_day = 0;
-    char* date = &display_row[22];   // Row 2, directly after "Date: ".
+    char *date = &display_row[22];   // Row 2, directly after "Date: ".
 
     if (month >= 1u && month <= 12u && year <= 99u) {
         max_day = month_days[month - 1u];
@@ -102,7 +101,7 @@ void lcd_set_date(unsigned char day, unsigned char month, unsigned char year)
     }
 
     if (day == 0u || day > max_day) {
-        const char* blank = "--/--/----";
+        const char *blank = "--/--/----";
 
         for (unsigned char i = 0; i < 10u; i++) {
             date[i] = blank[i];
@@ -121,6 +120,29 @@ void lcd_set_date(unsigned char day, unsigned char month, unsigned char year)
     date[7] = '0';
     date[8] = '0' + year / 10u;
     date[9] = '0' + year % 10u;
+}
+
+void lcd_set_schedule(unsigned char day_mode,
+                      unsigned char heating_allowed,
+                      unsigned char clock_valid)
+{
+    const char *mode;
+
+    if (!clock_valid) {
+        mode = "RTC";
+    } else if (day_mode) {
+        mode = "DAY";
+    } else {
+        mode = "NGT";
+    }
+
+    // First six characters of row 2. The date starts at index 22.
+    display_row[16] = mode[0];
+    display_row[17] = mode[1];
+    display_row[18] = mode[2];
+    display_row[19] = ' ';
+    display_row[20] = clock_valid ? (heating_allowed ? '+' : '-') : '?';
+    display_row[21] = ' ';
 }
 
 void lcd_refresh(void)

@@ -3,24 +3,8 @@
   "WorkspaceRootPath": "C:\\Users\\777870\\Repos\\Embedded-System-Applications-Group\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\777870\\Repos\\Embedded-System-Applications-Group\\Code\\real-time-embedded-control-system-development.X\\main.c||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
-      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Code\\real-time-embedded-control-system-development.X\\main.c||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\777870\\Repos\\Embedded-System-Applications-Group\\Code\\real-time-embedded-control-system-development.X\\lcd-display.c||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
-      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Code\\real-time-embedded-control-system-development.X\\lcd-display.c||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\777870\\Repos\\Embedded-System-Applications-Group\\Code\\real-time-embedded-control-system-development.X\\lcd-display.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
-      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Code\\real-time-embedded-control-system-development.X\\lcd-display.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\777870\\Repos\\Embedded-System-Applications-Group\\Code\\real-time-embedded-control-system-development.X\\rtc-clock.c||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
-      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Code\\real-time-embedded-control-system-development.X\\rtc-clock.c||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\777870\\Repos\\Embedded-System-Applications-Group\\Code\\real-time-embedded-control-system-development.X\\rtc-clock.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
-      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Code\\real-time-embedded-control-system-development.X\\rtc-clock.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\777870\\Repos\\Embedded-System-Applications-Group\\.gitignore||{3B902123-F8A7-4915-9F01-361F908088D0}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:.gitignore||{3B902123-F8A7-4915-9F01-361F908088D0}"
     }
   ],
   "DocumentGroupContainers": [
@@ -35,66 +19,14 @@
             {
               "$type": "Document",
               "DocumentIndex": 0,
-              "Title": "main.c",
-              "DocumentMoniker": "C:\\Users\\777870\\Repos\\Embedded-System-Applications-Group\\Code\\real-time-embedded-control-system-development.X\\main.c",
-              "RelativeDocumentMoniker": "Code\\real-time-embedded-control-system-development.X\\main.c",
-              "ToolTip": "C:\\Users\\777870\\Repos\\Embedded-System-Applications-Group\\Code\\real-time-embedded-control-system-development.X\\main.c",
-              "RelativeToolTip": "Code\\real-time-embedded-control-system-development.X\\main.c",
-              "ViewState": "AgIAACUAAAAAAAAAAAAUwEAAAAA6AAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000423|",
-              "WhenOpened": "2026-12-03T17:23:41.661Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 4,
-              "Title": "rtc-clock.h",
-              "DocumentMoniker": "C:\\Users\\777870\\Repos\\Embedded-System-Applications-Group\\Code\\real-time-embedded-control-system-development.X\\rtc-clock.h",
-              "RelativeDocumentMoniker": "Code\\real-time-embedded-control-system-development.X\\rtc-clock.h",
-              "ToolTip": "C:\\Users\\777870\\Repos\\Embedded-System-Applications-Group\\Code\\real-time-embedded-control-system-development.X\\rtc-clock.h",
-              "RelativeToolTip": "Code\\real-time-embedded-control-system-development.X\\rtc-clock.h",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABMAAAAGAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
-              "WhenOpened": "2026-12-03T17:22:26.598Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 3,
-              "Title": "rtc-clock.c",
-              "DocumentMoniker": "C:\\Users\\777870\\Repos\\Embedded-System-Applications-Group\\Code\\real-time-embedded-control-system-development.X\\rtc-clock.c",
-              "RelativeDocumentMoniker": "Code\\real-time-embedded-control-system-development.X\\rtc-clock.c",
-              "ToolTip": "C:\\Users\\777870\\Repos\\Embedded-System-Applications-Group\\Code\\real-time-embedded-control-system-development.X\\rtc-clock.c",
-              "RelativeToolTip": "Code\\real-time-embedded-control-system-development.X\\rtc-clock.c",
-              "ViewState": "AgIAANwAAAAAAAAAAAAUwCMBAAABAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000423|",
-              "WhenOpened": "2026-12-03T17:22:25.909Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 2,
-              "Title": "lcd-display.h",
-              "DocumentMoniker": "C:\\Users\\777870\\Repos\\Embedded-System-Applications-Group\\Code\\real-time-embedded-control-system-development.X\\lcd-display.h",
-              "RelativeDocumentMoniker": "Code\\real-time-embedded-control-system-development.X\\lcd-display.h",
-              "ToolTip": "C:\\Users\\777870\\Repos\\Embedded-System-Applications-Group\\Code\\real-time-embedded-control-system-development.X\\lcd-display.h",
-              "RelativeToolTip": "Code\\real-time-embedded-control-system-development.X\\lcd-display.h",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAgAAAAGAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
-              "WhenOpened": "2026-12-03T17:22:22.249Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 1,
-              "Title": "lcd-display.c",
-              "DocumentMoniker": "C:\\Users\\777870\\Repos\\Embedded-System-Applications-Group\\Code\\real-time-embedded-control-system-development.X\\lcd-display.c",
-              "RelativeDocumentMoniker": "Code\\real-time-embedded-control-system-development.X\\lcd-display.c",
-              "ToolTip": "C:\\Users\\777870\\Repos\\Embedded-System-Applications-Group\\Code\\real-time-embedded-control-system-development.X\\lcd-display.c",
-              "RelativeToolTip": "Code\\real-time-embedded-control-system-development.X\\lcd-display.c",
-              "ViewState": "AgIAABUAAAAAAAAAAAAUwFwAAAABAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000423|",
-              "WhenOpened": "2026-12-03T17:22:20.641Z",
+              "Title": ".gitignore",
+              "DocumentMoniker": "C:\\Users\\777870\\Repos\\Embedded-System-Applications-Group\\.gitignore",
+              "RelativeDocumentMoniker": ".gitignore",
+              "ToolTip": "C:\\Users\\777870\\Repos\\Embedded-System-Applications-Group\\.gitignore",
+              "RelativeToolTip": ".gitignore",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABQAAAADAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001001|",
+              "WhenOpened": "2026-12-03T18:00:41.787Z",
               "EditorCaption": ""
             }
           ]

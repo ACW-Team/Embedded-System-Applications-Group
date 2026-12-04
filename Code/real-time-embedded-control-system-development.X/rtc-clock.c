@@ -122,7 +122,7 @@ static unsigned char bcd_to_decimal(unsigned char bcd)
     return (bcd >> 4) * 10u + units;
 }
 
-static rtc_results read_control(unsigned char* control)
+static rtc_results read_control(unsigned char *control)
 {
     // Register F holds the oscillator-stop flag and the hour mode.
     SSP1CON2bits.SEN = 1;
@@ -168,7 +168,7 @@ bus_error:
     return rtc_error;
 }
 
-static rtc_results read_time(rtc_time* time, unsigned char control)
+static rtc_results read_time(rtc_time *time, unsigned char control)
 {
     unsigned char calendar[7];
     unsigned char sec;
@@ -214,8 +214,8 @@ static rtc_results read_time(rtc_time* time, unsigned char control)
     WAIT_WHILE(SSP1CON2bits.PEN);
     __delay_us(100);
 
-    sec = calendar[0];
-    min = calendar[1];
+    sec  = calendar[0];
+    min  = calendar[1];
     hour = calendar[2];
 
     time->seconds = bcd_to_decimal(sec);
@@ -223,8 +223,7 @@ static rtc_results read_time(rtc_time* time, unsigned char control)
 
     if (control & 0x20u) {
         time->hours = bcd_to_decimal(hour);
-    }
-    else {
+    } else {
         // Convert a 12-hour reading to the 24-hour format used on the LCD.
         time->hours = bcd_to_decimal(hour & 0x1Fu);
 
@@ -240,9 +239,9 @@ static rtc_results read_time(rtc_time* time, unsigned char control)
     }
 
     // Register 3 contains the weekday. The calendar date starts at register 4.
-    time->day = bcd_to_decimal(calendar[4]);
+    time->day   = bcd_to_decimal(calendar[4]);
     time->month = bcd_to_decimal(calendar[5]);
-    time->year = bcd_to_decimal(calendar[6]);
+    time->year  = bcd_to_decimal(calendar[6]);
 
     return rtc_ready;
 
@@ -255,7 +254,7 @@ bus_error:
     return rtc_error;
 }
 
-rtc_results rtc_clock_tick(rtc_time* time)
+rtc_results rtc_clock_tick(rtc_time *time)
 {
     static unsigned int ticks_left;
     static unsigned char clock_control;
@@ -289,5 +288,17 @@ rtc_results rtc_clock_tick(rtc_time* time)
     }
 
     time_due = 1;
-    return rtc_pending;
+    return rtc_pending; 
 }
+    /*rtc Period, with three conditions, "Now" "Start" "End"
+     * intended use case to start from 00:00
+    */
+    unsigned char rtc_peak_hours(unsigned int now, unsigned int start, unsigned int end)
+    {
+        // Overnight period 22:00 - 06:00
+        if (start > end){
+            return now >= start || now < end;
+        }
+    }
+
+  

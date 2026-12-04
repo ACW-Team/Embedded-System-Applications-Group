@@ -1,12 +1,10 @@
 #ifndef RTC_CLOCK_H
 #define RTC_CLOCK_H
 
-typedef enum {
-    rtc_pending,
-    rtc_ready,
-    rtc_error,
-    rtc_unset
-} rtc_results;
+typedef enum {rtc_pending, rtc_ready, rtc_error, rtc_unset} rtc_results;
+
+unsigned char rtc_peak_hours(unsigned int now, unsigned int start, unsigned int end);
+
 
 typedef struct {
     unsigned char hours;
@@ -18,6 +16,6 @@ typedef struct {
 } rtc_time;
 
 void rtc_clock_init(void);
-rtc_results rtc_clock_tick(rtc_time* time);
+rtc_results rtc_clock_tick(rtc_time *time);
 
 #endif

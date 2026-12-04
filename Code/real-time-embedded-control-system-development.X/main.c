@@ -30,6 +30,16 @@ static void timer2_init(void)
     T2CONbits.TMR2ON = 1;
 }
 
+// Initial schedule settings, stored as minutes since midnight.
+// The menu can change these values and EEPROM can load them at startup.
+static unsigned int heating_start = 6u * 60u + 30u;
+static unsigned int heating_end   = 8u * 60u;
+static unsigned int day_start     = 7u * 60u;
+static unsigned int night_start   = 22u * 60u;
+
+static unsigned char heating_allowed;
+static unsigned char day_mode;
+
 void main(void)
 {
     rtc_time current_time;
@@ -56,10 +66,16 @@ void main(void)
             sevenseg_refresh();
             lcd_refresh();
 
-            status = rtc_clock_tick(&current_time);
+                        status = rtc_clock_tick(&current_time);
 
             if (status == rtc_ready) {
                 char clock_text[] = "00:00:00";
+                
+                unsigned int now = (unsigned int)current_time.hours * 60u
+                 + current_time.minutes;
+
+                heating_allowed = rtc_peak_hours(now, heating_start, heating_end);
+                day_mode = rtc_peak_hours(now, day_start, night_start);
 
                 clock_text[0] += current_time.hours / 10u;
                 clock_text[1] += current_time.hours % 10u;
@@ -70,17 +86,27 @@ void main(void)
 
                 lcd_set_time(clock_text);
                 lcd_set_date(current_time.day, current_time.month,
-                    current_time.year);
+                             current_time.year);
             }
 
             if (status == rtc_error) {
                 lcd_set_time("--:--:--");
                 lcd_set_date(0, 0, 0);
+                lcd_set_schedule(day_mode, heating_allowed, 1u);
+                
+                heating_allowed = 0;
+                day_mode = 0;
+                lcd_set_schedule(day_mode, heating_allowed, 0u);
             }
 
             if (status == rtc_unset) {
-                lcd_set_time("SET TIME");
+                lcd_set_time("Set Time");
                 lcd_set_date(0, 0, 0);
+                lcd_set_schedule(day_mode, heating_allowed, 1u);
+                
+                heating_allowed = 0;
+                day_mode = 0;
+                lcd_set_schedule(day_mode, heating_allowed, 0u);
             }
 
             elapsed_ms++;
