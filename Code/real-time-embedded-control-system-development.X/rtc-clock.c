@@ -3,7 +3,7 @@
 #include <xc.h>
 #include "rtc-clock.h"
 
-#define SET_CLOCK_ONCE 0
+#define SET_CLOCK_ONCE 1
 
 // Give each I2C step a limit so a failed read can return to main.c.
 #define WAIT_WHILE(condition) do {                      \

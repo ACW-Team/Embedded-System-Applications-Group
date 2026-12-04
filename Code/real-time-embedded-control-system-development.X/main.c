@@ -26,6 +26,7 @@
 
 static void timer2_init(void)
 {
+
     T2CON = 0;
     T2CONbits.T2CKPS = 2;
     TMR2 = 0;
@@ -42,7 +43,6 @@ static unsigned int night_start = 22u * 60u;
 static unsigned char heating_allowed;
 static unsigned char day_mode;
 
-//RH
 void main(void)
 {
     rtc_time current_time;
@@ -51,7 +51,10 @@ void main(void)
     unsigned int celsius10;
     unsigned char sample_pending = 1;
     unsigned char elapsed_ms = 0;
-    // WB
+    unsigned int startup_ms = 0;
+    unsigned char adc_seen = 0;
+    rtc_results startup_rtc = rtc_pending;
+
     unsigned char old4 = 1, old5 = 1, now4, now5;
     unsigned char menu = 0;
     unsigned char redraw = 1;
@@ -67,14 +70,16 @@ void main(void)
     timer2_init();
     rtc_clock_init();
 
+    lcd_goto(0, 0);
+    lcd_puts("Checking...");
     lm35_start_sample();
-    //RH
+
     while (1) {
         if (PIR1bits.TMR2IF) {
             PIR1bits.TMR2IF = 0;
 
             sevenseg_refresh();
-            if (menu == 0u) {
+            if (startup_ms == 2500u && menu == 0u) {
                 lcd_refresh();
             }
 
@@ -120,6 +125,24 @@ void main(void)
                 lcd_set_schedule(day_mode, heating_allowed, 0u);
             }
 
+            // Take a snapshot after 500 ticks, then show it for two seconds.
+            if (startup_ms < 2500u) {
+                startup_ms++;
+                if (status != rtc_pending) {
+                    startup_rtc = status;
+                }
+                if (startup_ms == 500u) {
+                    unsigned char ssd_init = (TRISA & 0x0Fu) == 0u && TRISD == 0u;
+                    const char *clock_status = "N/A";
+                    if (startup_rtc == rtc_ready) {
+                        clock_status = "OK ";
+                    } else if (startup_rtc == rtc_unset) {
+                        clock_status = "SET";
+                    }
+                    lcd_startup_result(clock_status, adc_seen, ssd_init);
+                }
+            }
+
             elapsed_ms++;
 
             if (elapsed_ms >= 200u) {
@@ -141,7 +164,15 @@ void main(void)
             sevenseg_set_temperature(celsius10);
             lcd_set_temperature(celsius10);
 
+            adc_seen = 1;
             sample_pending = 0;
+        }
+
+        if (startup_ms < 2500u) {
+            // Ignore presses held during startup until the button is released.
+            old4 = PORTAbits.RA4;
+            old5 = PORTAbits.RA5;
+            continue;
         }
 
         // WB: RA4 / RA5 navigation and settings pages from acw_main.c.

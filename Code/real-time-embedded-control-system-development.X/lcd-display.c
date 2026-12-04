@@ -190,6 +190,25 @@ void lcd_set_schedule(unsigned char day_mode,
     display_row[21] = ' ';
 }
 
+// Each row fits the 16-character LCD. The home buffer stays live underneath.
+void lcd_startup_result(const char *clock_status, unsigned char adc_seen,
+                        unsigned char ssd_init)
+{
+    lcd_goto(0, 0);
+    lcd_puts("RTC:");
+    // The normal date formatter leaves a dash when the calendar is invalid.
+    if (clock_status[0] == 'O' && display_row[22] == '-') {
+        lcd_puts("SET");
+    } else {
+        lcd_puts(clock_status);
+    }
+    lcd_puts(" LM35:");
+    lcd_puts(adc_seen ? "ADC" : "N/A");
+
+    lcd_goto(1, 0);
+    lcd_puts(ssd_init ? "SSD:INIT" : "SSD:N/A ");
+}
+
 // The menu has overwritten the physical LCD. Restore both live rows.
 void lcd_redraw_home(void)
 {
@@ -199,6 +218,7 @@ void lcd_redraw_home(void)
     next_column = 0;
 }
 
+// Each row fits the 16-character LCD. The home buffer stays live underneath.
 void lcd_refresh(void)
 {
     if (display_row[next_column] != displayed_row[next_column]) {
