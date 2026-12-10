@@ -91,20 +91,32 @@ When the program requests a new ADC sample every 200 ticks of giving a nominal s
 
 In order to achieve acurate time keeping, the RTC module BU9873 RTC 16 click module as the main time source for the heating controller. With joint adaptaion for I²C communication sequence from the Week 9 lab in rtc-clock.c. PIC18F45K22 communicates using RC3 for clock signals and RC4 for data. the board’s 8 MHz crystal, rtc_bus_init() sets SSP1ADD to 19 to give a nominal I²C clock frequency of 100 kHz.
 
-Before accepting a reading, read_control() checks the RTC’s oscillator-stop flag and hour format. If the clock reports that its oscillator has stopped, the driver returns rtc_unset so the home screen can prompt the user to set the time. In the uploaded version, SET_CLOCK_ONCE is set to 1, so each PIC startup attempts to write the lab time of 12:34:00. This was useful for checking communication. For the clock-retention test, this setting needs to be 0 so restarting the PIC preserves the time already held by the RTC.
-
-
-
+To be able to accept a valid and understandable reading, read_control() checks the RTC's current oscillator-stop flag and hour format. If the current report reads that its oscillator has stopped, the driver returns rtc_unset so the home screen can prompt the user to set the time. However with the uploaded version SET_CLOCK_ONCE is set to 1, so each PIC startup attempts to write the lab time of 12:34:00. Which is useful for testing and checking communication however for clock-retention test, this setting needs to be 0 so restarting the PIC preserves the time already held by the RTC.
 
 ## Implement a heating window (for example 06:30–08:00) during which heating can operate. The selected Day or Night target applies only while heating is allowed.
+
+Represented with each schedule (starting at midnight) the intended period for the heating window is 06:30-08:00 with the current plans for heating been 07:00 for the start of Day mode and 22:00 for the start of Night mode. This part of the intergration provieds two specific flags and controlers. With heating_allowed tells the heating controller whether the time is inside the permitted window, and day_mode selects which temperature target applies. for example 06:45 the intended behaviour is to allow for the system to start the heating or cooling system against the night target. At 07:00, the window stays open but the Day target takes effect at 08:00, regardless of the temperature which is currently measured. This allows Wiktor's heating control a clear distinction between permission to heat and the decision to turn the indicator LED on.
+
+The uploaded rtc_peak_hours() handles windows that cross midnight, but it is missing the return statement for a same-day window. The outstanding correction is return now >= start && now < end;. The examples above are therefore expected test results. The most useful board test is to observe the transitions at 06:30, 07:00 and 08:00 after applying that correction.
 
 
 
 ## Show the current time and date on the LCD. They must be updated from the RTC while the system runs.
 
+In order to allow the system to have a more realistic and comercial viable product, Week 9's lab read sequence was adapted retrieve seven consecutive RTC registers in one I²C transaction: seconds, minutes, hours, weekday, day, month and year. The distinction between weekdays and months matter more, as each days occupies each register as follows: weekday occupies register 3, so the LCD date takes its day from register 4. bcd_to_decimal() converts the clock’s binary-coded decimal values into the numbers used by the display. While simultaneously converting a 12-hour reading into the 24-hour format used on the home screen. A successful read, passes main.c then to lcd_set_time() calendar fields to lcd_set_date(). Leading to the lcd home screen displaying HH:MM:SS (Hours, Minutes, Seconds) combined with LM35 using DD/MM/YY (Day, Month, Year) format on the second row in. In the event of an error (detailed later) if communication fails the program will display dashes and clears heating permission. An invalid calendar date also produces dashes in the date field, which prevents an invalid day or month from appearing as a valid date.
+
 ## Show the set alarm time in the menu. Allow the user to set the RTC time and date and the Day/Night changeover times using the buttons.
 
+With wiktors implementation of RA4/RA5 button navigation and the menu pages, the next steps are for the RTC data and schedule logic that those pages need. With a clear and visible distinction made on the physical board as a live RTC reading, while the Time and date menu page displays Wiktor’s example 12:00 01/12/26. The alarm page similarly displays the fixed example 07:00.
+
+The remaining integration work is to connect a confirmed button edit to its destination. Confirming a new time or date should write it to the BU9873, then use the next RTC read to verify it on the home screen. Confirming a Day or Night changeover should update the schedule variables used by rtc_peak_hours(). Those settings can later be saved to EEPROM. The live time and date belong in the RTC.
+
+Remaining intergration is to confrim a button press to it's destination. Confirming a new time or date should write it to the BU9873 (RTC Module), the RTC then verifies the data on the home LCD Screen confirming day or night cycle and changeover would then update the schedule variables used by rtc_peak_hours(). with the settings been saved within the EEPROM section, and allowing for live date, time and temperature to be set and saved.
+
+
 ## The RTC should keep time independently, without interrupting other tasks.
+
+The BU9873 module maintains the read rates, utalising the PIC’s Timer2 tick to decide when to read the RTC. main.c calls rtc_clock_tick() with each passing nominal 1ms tick approximately once per second, controling the register then reading the time and date. Between reads it returns rtc_pending, allowing the main loop to service the seven-segment display, sample the LM35 and process the menu buttons. I²C transaction's stil utalising short polling waits, WATT_WHILE limt allowinf the driver to return an error if a transfer stalls. meaning that is the RTC cannot hold the program in that wait indefinitely. Two bench checks would demonstrate this requirement: restart the PIC with SET_CLOCK_ONCE disabled and confirm that the clock continues from its previous time, alos to browse through the menu Wiktor has implemented to return home, which confrims that the RTC had advanced with temperature display continusly updating.
 
 ---
 
