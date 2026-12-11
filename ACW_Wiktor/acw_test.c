@@ -4,6 +4,7 @@
 #include "lm35-temperature.h"
 #include "rtc.h"
 #include "buzzer.h"
+#include "eeprom.h"
 
 #define _XTAL_FREQ 8000000UL
 
@@ -46,6 +47,7 @@ void main(void)
     unsigned char day_mode = 0;
     unsigned char alarm_h = 7, alarm_m = 0;
     unsigned char alarm_tone = 0, alarm_on = 0, alarm_done = 0;
+    unsigned char save = 0;
 
     sevenseg_init();
     TRISA |= 0x30;
@@ -54,6 +56,42 @@ void main(void)
     TRISE |= 0x03;
 
     rtc_init();
+
+    if (ee_read(0) == 0x5A) {
+        day_target   = ee_read(3);
+        night_target = ee_read(4);
+        day_h        = ee_read(5);
+        day_m        = ee_read(6);
+        night_h      = ee_read(7);
+        night_m      = ee_read(8);
+        heat_on_h    = ee_read(9);
+        heat_on_m    = ee_read(10);
+        heat_off_h   = ee_read(11);
+        heat_off_m   = ee_read(12);
+        heating      = ee_read(13);
+        alarm_h      = ee_read(19);
+        alarm_m      = ee_read(20);
+        alarm_tone   = ee_read(21);
+        alarm_on     = ee_read(22);
+    } else {
+        ee_write(3, day_target);
+        ee_write(4, night_target);
+        ee_write(5, day_h);
+        ee_write(6, day_m);
+        ee_write(7, night_h);
+        ee_write(8, night_m);
+        ee_write(9, heat_on_h);
+        ee_write(10, heat_on_m);
+        ee_write(11, heat_off_h);
+        ee_write(12, heat_off_m);
+        ee_write(13, heating);
+        ee_write(19, alarm_h);
+        ee_write(20, alarm_m);
+        ee_write(21, alarm_tone);
+        ee_write(22, alarm_on);
+        ee_write(0, 0x5A);
+    }
+
     TRISCbits.TRISC0 = 0;
     LATCbits.LATC0 = 0;
     buzzer_init();
@@ -152,6 +190,7 @@ void main(void)
             if (menu == 21) { alarm_tone = 1; buzzer_start(alarm_tone); }
             if (menu == 22) alarm_on = 1;
             redraw = 1;
+            save = 1;
         }
         if (old1 && !now1) {
             if (menu == 3 && day_target > 5) day_target--;
@@ -176,9 +215,29 @@ void main(void)
             if (menu == 21) { alarm_tone = 0; buzzer_start(alarm_tone); }
             if (menu == 22) alarm_on = 0;
             redraw = 1;
+            save = 1;
         }
         old0 = now0;
         old1 = now1;
+
+        if (save) {
+            save = 0;
+            if (menu == 3)  ee_write(3, day_target);
+            if (menu == 4)  ee_write(4, night_target);
+            if (menu == 5)  ee_write(5, day_h);
+            if (menu == 6)  ee_write(6, day_m);
+            if (menu == 7)  ee_write(7, night_h);
+            if (menu == 8)  ee_write(8, night_m);
+            if (menu == 9)  ee_write(9, heat_on_h);
+            if (menu == 10) ee_write(10, heat_on_m);
+            if (menu == 11) ee_write(11, heat_off_h);
+            if (menu == 12) ee_write(12, heat_off_m);
+            if (menu == 13) ee_write(13, heating);
+            if (menu == 19) ee_write(19, alarm_h);
+            if (menu == 20) ee_write(20, alarm_m);
+            if (menu == 21) ee_write(21, alarm_tone);
+            if (menu == 22) ee_write(22, alarm_on);
+        }
 
         if (redraw) {
             redraw = 0;
