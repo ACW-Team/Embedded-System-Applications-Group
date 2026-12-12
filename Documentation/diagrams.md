@@ -250,8 +250,110 @@ flowchart TD
 # Wiktor
 ## 2. Heating Control (LED Indicator)
 
-## 4. Menu and Burrons (User Interface)
+```mermaid
+flowchart TD
+    A([Start]) --> B[Initialise LED output OFF]
+    B --> C[Read latest temperature and RTC time]
+    C --> D[Convert RTC time to minutes since midnight]
+    D --> E{Heating enabled?}
+    E -- No --> K[Turn LED OFF]
+    E -- Yes --> F{Inside heating window?}
+    F -- No --> K
+    F -- Yes --> G{Day mode active?}
+    G -- Yes --> H[Select Day target temperature]
+    G -- No --> I[Select Night target temperature]
+    H --> J{Temperature below active target?}
+    I --> J
+    J -- Yes --> L[Turn LED ON]
+    J -- No --> K
+    L --> M[Update mode and heating status display]
+    K --> M
+    M --> N([Wait for next control update])
+    N --> C
+```
+
+## 4. Menu and Buttons (User Interface)
+
+```mermaid
+flowchart TD
+    A([Start]) --> B[Initialise menu at Home and read button states]
+    B --> C[Poll active-low buttons and detect a press edge]
+    C --> D{Any button pressed?}
+    D -- No --> C
+    D -- Yes --> E{Buzzer playing?}
+    E -- Yes --> F[Stop buzzer]
+    E -- No --> G{RA4 or RA5 navigation pressed?}
+    F --> G
+    G -- Yes --> H[RA4: next page; RA5: previous page]
+    H --> I[Wrap selection across the 23 menu pages]
+    G -- No --> J{RC6 or RC7 adjustment pressed?}
+    J -- No --> O[Redraw current LCD page]
+    J -- Yes --> K[Increase or decrease selected setting]
+    K --> L{RTC time or date page?}
+    L -- Yes --> M[Write adjusted time or date to RTC]
+    L -- No --> N{Alarm tone page?}
+    M --> O
+    N -- Yes --> P[Play selected tone as a preview]
+    N -- No --> Q{Setting stored in EEPROM?}
+    P --> Q
+    Q -- Yes --> R[Save adjusted setting to EEPROM]
+    Q -- No --> O
+    R --> O
+    I --> O
+    O --> C
+```
 
 ## 6. Alarm and Buzzer
 
-## Intergration
+```mermaid
+flowchart TD
+    A([Start]) --> B[Initialise buzzer and alarm settings]
+    B --> C[Main loop: service buzzer_update]
+    C --> D{Next tone or gap due?}
+    D -- Yes --> E[Advance tone sequence using timer]
+    E --> F{Tone sequence complete?}
+    F -- Yes --> G[Stop buzzer]
+    F -- No --> H[Continue selected tone]
+    D -- No --> I{RTC update due?}
+    G --> I
+    H --> I
+    I -- No --> J{Buzzer playing and button pressed?}
+    I -- Yes --> K[Read current RTC hour and minute]
+    K --> L{Alarm enabled and time matches?}
+    L -- No --> M[Clear alarm-fired flag]
+    L -- Yes --> N{Already fired at this alarm time?}
+    N -- Yes --> J
+    N -- No --> O[Set alarm-fired flag]
+    O --> P[Start selected tone]
+    P --> J
+    M --> J
+    J -- Yes --> Q[Silence buzzer]
+    J -- No --> C
+    Q --> C
+```
+
+## Integration
+
+```mermaid
+flowchart TD
+    A([System Startup]) --> B[Initialise temperature, display, RTC, buttons and buzzer]
+    B --> C{Valid EEPROM settings saved?}
+    C -- Yes --> D[Load targets, schedules, heating and alarm settings]
+    C -- No --> E[Use defaults and save initial settings]
+    D --> F[Initialise LCD and LED output]
+    E --> F
+    F --> G[Enter Main Program Loop]
+    G --> H[Refresh seven-segment display and service buzzer timer]
+    H --> I{Temperature and RTC update due?}
+    I -- Yes --> J[Read temperature and RTC time]
+    J --> K[Select mode and target; check heating window]
+    K --> L[Update heating LED]
+    L --> M[Check alarm time and start tone if enabled]
+    I -- No --> N[Poll menu buttons]
+    M --> N
+    N --> O{Setting changed?}
+    O -- Yes --> P[Write changed setting to EEPROM or RTC]
+    O -- No --> Q[Update LCD when required]
+    P --> Q
+    Q --> G
+```
