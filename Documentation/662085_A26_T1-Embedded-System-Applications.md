@@ -148,6 +148,19 @@ The BU9873 module maintains the read rates, utalising the PIC’s Timer2 tick to
 
 # Control the Heating (LED Indicator,WB)
 
+### Requirements
+
+1. Use the RTC to select the Day or Night target.
+2. Check the heating enable flag and the heating window.
+3. Compare the LM35 reading with the target in tenths of a degree.
+4. Use RC0 to indicate the heating decision.
+
+![w:405 Figure 6](figures/figure-6.png)
+
+### Code notes
+
+Trace the comparison at the target temperature. With heating enabled and the window open, a Day target of 24 °C becomes 240 in `acw_test.c`. A reading of 239 turns the LED on. At 240 the comparison `celsius10 < target_temp` becomes false, so the LED turns off.
+
 ## Use an LED to show when the heating output is ON or OFF. The LED is only an indicator; it does not heat the room.
 
 ## Use two adjustable target temperatures: Day (for example 24 °C) and Night (for example 18 °C). Use the RTC to select the active mode. Turn the LED ON below the active target and OFF at or above it, but only when heating is enabled and within the heating window.
@@ -159,6 +172,19 @@ The BU9873 module maintains the read rates, utalising the PIC’s Timer2 tick to
 ---
 
 # Menu and Buttons (User Interface,WB)
+
+1. Use RA4 and RA5 to move through the 23 menu pages.
+2. Use RC6 and RC7 to adjust the selected value.
+3. Follow time and date changes through `rtc_set()` and saved settings through `ee_write()`.
+4. Check how a button press is handled during alarm playback.
+
+![w:405 Figure 7](figures/figure-7.png)
+
+
+### Code notes
+
+Try pressing RA4 while the buzzer is sounding. In `acw_test.c`, the program calls `buzzer_stop()` and records the current button states. This consumes the first press. Release RA4 and press again to advance a page. Compare that behaviour with the arrow leaving “Stop buzzer” in the diagram.
+
 
 ### The system must not rely on hard-coded values.
 
@@ -186,6 +212,17 @@ The BU9873 module maintains the read rates, utalising the PIC’s Timer2 tick to
 
 # Alarm and Buzzer (WB)
 
+1. Compare the RTC hour and minute with the enabled alarm time.
+2. Use `alarm_done` to prevent repeated triggers within the same minute.
+3. Select one of two melodies and use RC2 for the buzzer output.
+4. Check how playback ends automatically or when a button is pressed.
+
+![w:405 Figure 8](figures/figure-8.png)
+
+### Code notes
+
+Follow a single note through `buzzer.c`. Timer2 and CCP1 generate the pitch while Timer0 measures the note duration. Each call to `buzzer_update()` checks whether the note or the gap has elapsed. Silencing the buzzer leaves `alarm_done` set, so the next matching clock read cannot restart it during that minute.
+
 ## The system must play a tone or melody at the programmed alarm time while maintaining other functions (temperature display, RTC update, LED control).
 
 ## Alarm must last at least 1–2 seconds using timer-based or interrupt-driven logic, not delay loops.
@@ -195,5 +232,18 @@ The BU9873 module maintains the read rates, utalising the PIC’s Timer2 tick to
 ## Users must be able to enable, disable, or silence the alarm through the menu.
 
 # Integration (RH, WB)
+
+### Requirements
+
+1. Check EEPROM address 0 for the initialisation marker `0x5A`.
+2. Restore saved settings or initialise the defaults.
+3. Refresh the seven-segment display and service the buzzer on each loop.
+4. Trace how the latest temperature and time feed the controls and LCD.
+
+![w:405 Figure 9](figures/figure-9.png)
+
+### Code notes
+
+Use the `scans` counter in `acw_test.c` to compare update rates. The program reads the LM35 and RTC every 62 display scans. In that block it checks the alarm before updating the heating LED, reversing the order shown in the diagram. The EEPROM driver also pauses for 5 ms after each byte write.
 
 # Review (RH, WB)
