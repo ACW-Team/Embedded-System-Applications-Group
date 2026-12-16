@@ -249,6 +249,13 @@ flowchart TD
 ```
 # Wiktor
 ## 2. Heating Control (LED Indicator)
+### Requirements:
+1. Use the latest measured temperature and RTC time.
+2. Convert the current RTC time into minutes since midnight.
+3. Enable heating only when heating is enabled and the current time is inside the heating window.
+4. Use the day target during Day mode and the night target during Night mode.
+5. Turn the heating LED on only when the temperature is below the active target.
+6. Update the heating status and mode information for the display.
 
 ```mermaid
 flowchart TD
@@ -272,7 +279,16 @@ flowchart TD
     N --> C
 ```
 
+The heating controller is evaluated repeatedly by the main program loop. It compares the latest temperature against the active day or night target and only operates inside the configured heating window. The LED therefore provides a real-time indication of whether heating is on or off.
+
 ## 4. Menu and Buttons (User Interface)
+### Requirements:
+1. Initialise the menu at the Home page and poll all menu buttons.
+2. Detect button press edges so that each press produces one action.
+3. Use RA4 and RA5 to move forward or backward through the 23 menu pages.
+4. Use RC6 and RC7 to increase or decrease the selected setting.
+5. Apply RTC, alarm-tone and EEPROM-related actions for the appropriate menu page.
+6. Redraw the LCD or save settings after the selected action is completed.
 
 ```mermaid
 flowchart TD
@@ -303,7 +319,16 @@ flowchart TD
     O --> C
 ```
 
+The menu interface provides navigation and adjustment controls through four active-low buttons. It detects press edges, applies the requested change to the selected setting, and sends the new value to the RTC or EEPROM when required. The LCD is redrawn after navigation or adjustment so that the displayed information remains current.
+
 ## 6. Alarm and Buzzer
+### Requirements:
+1. Initialise the buzzer and alarm settings without blocking the main program.
+2. Use a timer or scheduled update to service tones and gaps.
+3. Read the current RTC hour and minute at the alarm update interval.
+4. Start the selected alarm tone only when the alarm is enabled and the time matches.
+5. Prevent the alarm from firing repeatedly at the same alarm time.
+6. Allow a button press to silence the buzzer immediately.
 
 ```mermaid
 flowchart TD
@@ -332,7 +357,16 @@ flowchart TD
     Q --> C
 ```
 
+The buzzer operates through short, timed updates rather than long blocking delays. The alarm is checked against the RTC and, when due, starts the selected tone sequence unless it has already fired for that time. Pressing a menu button silences the active buzzer and returns control to the main loop.
+
 ## Integration
+### Requirements:
+1. Initialise all hardware modules and load valid settings from EEPROM during startup.
+2. Use default values and save initial settings when no valid configuration exists.
+3. Refresh temperature, RTC, heating, alarm and display data from the main loop.
+4. Poll menu buttons and apply setting changes using the RTC or EEPROM.
+5. Service the buzzer and update the seven-segment display periodically.
+6. Ensure each subsystem is serviced independently without a blocking operation.
 
 ```mermaid
 flowchart TD
@@ -357,3 +391,5 @@ flowchart TD
     P --> Q
     Q --> G
 ```
+
+The integration design combines each subsystem into one cooperative main loop. Configuration is restored or initialised at startup, periodic updates refresh the system state, and button actions update settings and the relevant display. The repeated loop allows temperature, RTC, heating, menu and buzzer operations to work together without preventing each other from running.
