@@ -1,57 +1,57 @@
-# East PIC18F45K22 Heating System
+# EasyPIC18F45K22 Heating System
 
-This project is a temperature-controlled heating prototype for the PIC18F45K22. It reads an LM35 sensor, uses an RTC to apply day and night targets, shows information on an LCD and four-digit display, and uses a buzzer and LED for feedback. The four menu buttons change schedules, temperature targets, the RTC and alarm settings, while EEPROM keeps the configuration after power is removed.
+This project is a temperature-controlled heating prototype for the ``````PIC18F45K22``````. It reads an ```LM35 Sensor```, uses an RTC to apply day and night targets, shows information on an LCD and four-digit display, and uses a buzzer and LED for feedback. The four menu buttons change schedules, temperature targets, the RTC and alarm settings, while ```EEPROM``` keeps the configuration after power is removed.
 
 The final programme is in [`ACW_Wiktor/`](ACW_Wiktor/), with [`acw_test.c`](ACW_Wiktor/acw_test.c) as the entry point. The files in [`Code/`](Code/) are from an earlier MPLAB project and are retained as reference material.
 
 ## 1. Hardware setup
 
-The work is built around the EasyPIC for PIC18F45K22, an 8 MHz crystal and the onboard CODEGRIP programmer. Before fitting modules or changing jumpers, disconnect the board from power.
+The work is built around the EasyPIC for ```PIC18F45K22```, an ```8MHz``` crystal and the onboard CODEGRIP programmer. Before fitting modules or changing jumpers, disconnect the board from power.
 
 | Hardware | Connection |
 | --- | --- |
-| LM35 | The supplied ACW source reads from RE2/AN7. The assignment specifies RE1/AN6. Check jumper J25 before powering the board. |
-| RTC-16 Click (BU9873) and I²C EEPROM | Connect through RC3/SCL and RC4/SDA. Enable the board I²C connections and make sure both devices are fitted. |
-| Four-digit seven-segment display | Enable DIS0-DIS3. RA0-RA3 select each digit and PORTD drives the segments. |
-| 16x2 parallel LCD | Use RB0-RB3 for D4-D7, RB4 for register select and RB5 for enable. Adjust the contrast as needed. |
-| Four buttons | Pressed level is GND. The buttons use RA4, RA5, RC6 and RC7 with pull-ups. Disconnect UART routing from RC6 and RC7 if it interferes with input. |
-| Heating LED and buzzer | Enable the PORTC LEDs for RC0. Route the piezo buzzer to RC2. |
+| ```LM35``` | The supplied ACW source reads from ```RE2/AN7```. The assignment specifies RE1/AN6. Check jumper J25 before powering the board. |
+| RTC-16 Click (BU9873) and I²C ```EEPROM``` | Connect through ```RC3/SCL``` and ```RC4/SDA```. Enable the board I²C connections and make sure both devices are fitted. |
+| Four-digit seven-segment display | Enable ```DIS0-DIS3```. ```RA0-RA3``` select each digit and PORTD drives the segments. |
+| 16x2 parallel LCD | Use ```RB0-RB3``` for ```D4-D7```, ```RB4``` for register select and RB5 for enable. Adjust the contrast as needed. |
+| Four buttons | Pressed level is GND. The buttons use ```RA4, RA5, RC6 and RC7``` with pull-ups. Disconnect UART routing from RC6 and RC7``` if it interferes with input. |
+| Heating LED and buzzer | Enable the PORTC LEDs for ```RC0```. Route the piezo buzzer to ```RC2```. |
 
 ## 2. Building the final programme
 
 I developed this version with MPLAB X IDE 6.35 and XC8 4.00. The final source files are in `ACW_Wiktor/`; MPLAB X can add them to a new standalone project.
 
-1. Create a standalone project for the PIC18F45K22.
+1. Create a standalone project for the ```PIC18F45K22```.
 2. Select the XC8 compiler.
 3. Create the project outside the existing `Code/` directory.
 4. Add all seven C files listed below from `ACW_Wiktor/` under **Source Files**.
 5. Keep each header with its matching source file.
 6. Set the new project as the main project and confirm that `acw_test.c` is the only source that defines `main()`.
-7. Run **Clean and Build Main Project**.
+7. Run Clean and Build Main Project.
 8. Find the generated HEX file in `dist/default/production/` inside the new project.
 
 | Function | Source | Header |
 | --- | --- | --- |
 | Main loop, buttons, menu and heating | [`acw_test.c`](ACW_Wiktor/acw_test.c) | - |
-| Temperature | [`lm35-temperature.c`](ACW_Wiktor/lm35-temperature.c) | [`lm35-temperature.h`](ACW_Wiktor/lm35-temperature.h) |
+| Temperature | [````LM35```-temperature.c`](ACW_Wiktor/```LM35```-temperature.c) | [````LM35```-temperature.h`](ACW_Wiktor/```LM35```-temperature.h) |
 | Seven-segment display | [`seven_segment.c`](ACW_Wiktor/seven_segment.c) | [`seven_segment.h`](ACW_Wiktor/seven_segment.h) |
 | LCD | [`lcd.c`](ACW_Wiktor/lcd.c) | [`lcd.h`](ACW_Wiktor/lcd.h) |
 | Clock and schedules | [`rtc.c`](ACW_Wiktor/rtc.c) | [`rtc.h`](ACW_Wiktor/rtc.h) |
-| Saved settings | [`eeprom.c`](ACW_Wiktor/eeprom.c) | [`eeprom.h`](ACW_Wiktor/eeprom.h) |
+| Saved settings | [`EEPROM.c`](ACW_Wiktor/EEPROM.c) | [`EEPROM.h](ACW_Wiktor/```EEPROM```.h) |
 | Alarm | [`buzzer.c`](ACW_Wiktor/buzzer.c) | [`buzzer.h`](ACW_Wiktor/buzzer.h) |
 
 ## 3. Programming and testing
 
 1. Connect the board through the CODEGRIP USB-C port.
-2. Open CODEGRIP Suite and confirm that the target is a PIC18F45K22.
+2. Open CODEGRIP Suite and confirm that the target is a ```PIC18F45K22```.
 3. Load the production HEX file, programme the target and verify the upload.
 4. Release the device from reset.
 5. Check that the LCD shows the time and date.
 6. The four-digit display should settle on the temperature after the first sensor reading.
 
-Press **RA4** once to compare the LCD temperature with the seven-segment reading. Press it again to see the active mode and heating LED state.
+Press ```RA4``` once to compare the LCD temperature with the seven-segment reading. Press it again to see the active mode and heating LED state.
 
-On first use, set the clock and calendar using menu pages 14-18. Changes are written as soon as they are entered. If the programme stalls during startup, check the RTC and EEPROM connections first. The current drivers wait for I²C flags but do not use timeouts.
+On first use, set the clock and calendar using menu pages 14-18. Changes are written as soon as they are entered. If the programme stalls during startup, check the RTC and ``````EEPROM`````` connections first. The current drivers wait for I²C flags but do not use timeouts.
 
 | Button | Action |
 | --- | --- |
@@ -74,11 +74,11 @@ Menu navigation wraps between pages 0 and 22. While the alarm is playing, the fi
 
 ## Reece: temperature measurement
 
-The LM35 task reads analogue samples from AN6/RE1, converts them to degrees Celsius and makes the result available to the display and heating controller.
+The ```LM35``` task reads analogue samples from AN6/RE1, converts them to degrees Celsius and makes the result available to the display and heating controller.
 
 ### Requirements
 
-1. Read the LM35 on AN6/RE1.
+1. Read the ``````LM35``` Sensor``` on ```AN6/RE1```.
 2. Convert the ADC reading to degrees Celsius.
 3. Send the temperature to the LCD.
 4. Sample the temperature continuously without blocking the rest of the system.
@@ -119,7 +119,7 @@ flowchart TD
     Q --> G
 ```
 
-The EasyPIC's ADC produces a reading proportional to voltage. With the LM35, the conversion uses its approximate output of 10 mV per degree Celsius. I kept the ADC check inside the main-loop process so conversion waits do not stop the RTC, menu or alarm code.
+The EasyPIC's ADC produces a reading proportional to voltage. With the ```LM35```, the conversion uses its approximate output of 10 mV per degree Celsius. I kept the ADC check inside the main-loop process so conversion waits do not stop the RTC, menu or alarm code.
 
 ## Reece: real-time clock
 
@@ -207,24 +207,24 @@ flowchart TD
 
 With these examples, 07:30 is in Day mode and inside the heating window, while 22:00 is in Night mode and outside the heating window. RTC communication and menu adjustments should not prevent temperature updates, LED changes or alarm operation. The drivers can be kept cooperative by using short scheduled operations or a non-blocking I²C state machine.
 
-## Reece: EEPROM
+## Reece: ```EEPROM```
 
-EEPROM is used for the settings that should survive a power cycle. Unlike the PIC's RAM, it retains the configuration while the RTC continues to manage the time and date.
+```EEPROM``` is used for the settings that should survive a power cycle. Unlike the PIC's RAM, it retains the configuration while the RTC continues to manage the time and date.
 
 ### Requirements
 
-1. Store user-configurable settings in EEPROM.
+1. Store user-configurable settings in ```EEPROM```.
 2. Restore the saved settings at startup.
 3. Preserve settings after a power cycle.
-4. Assign stable EEPROM addresses to individual settings.
+4. Assign stable ```EEPROM``` addresses to individual settings.
 5. Avoid unnecessary writes and blocking operations.
 6. Keep the current time and date in the external RTC.
 
 ```mermaid
 flowchart TD
-    A([System Startup]) --> B[Initialise EEPROM Configuration]
+    A([System Startup]) --> B[Initialise ```EEPROM``` Configuration]
 
-    B --> C[Read Configuration from EEPROM]
+    B --> C[Read Configuration from ```EEPROM```]
 
     C --> D{Saved Configuration Valid?}
 
@@ -252,7 +252,7 @@ flowchart TD
 
     M -- Yes --> O[Mark Configuration as Changed]
 
-    O --> P{EEPROM Write Ready?}
+    O --> P{```EEPROM``` Write Ready?}
 
     P -- No --> K
 
@@ -264,7 +264,7 @@ flowchart TD
 
     R -- Yes --> S{More Configuration Bytes Pending?}
 
-    S -- Yes --> T[Advance EEPROM Write Position]
+    S -- Yes --> T[Advance ```EEPROM``` Write Position]
     T --> K
 
     S -- No --> U[Mark Configuration Save Complete]
@@ -274,19 +274,19 @@ flowchart TD
     V --> K
 ```
 
-At startup, the programme reads the saved configuration and checks whether it is valid. If no valid configuration has been saved, it loads defaults and marks them for saving. When a menu change is accepted, that value is sent to EEPROM.
+At startup, the programme reads the saved configuration and checks whether it is valid. If no valid configuration has been saved, it loads defaults and marks them for saving. When a menu change is accepted, that value is sent to ```EEPROM```.
 
-EEPROM writes are only made after a change and can be tracked across main-loop iterations. This avoids a long blocking delay while the EEPROM completes each write.
+```EEPROM``` writes are only made after a change and can be tracked across main-loop iterations. This avoids a long blocking delay while the ```EEPROM``` completes each write.
 
 ```mermaid
 flowchart TD
     A([System Startup]) --> B[Initialise Hardware and Libraries]
 
-    B --> C[Load Configuration from EEPROM]
+    B --> C[Load Configuration from ```EEPROM```]
 
     C --> D[Start Main Program Loop]
 
-    D --> E[Update LM35 Temperature Reading]
+    D --> E[Update ```LM35``` Temperature Reading]
 
     E --> F[Update RTC Time and Date]
 
@@ -298,7 +298,7 @@ flowchart TD
 
     I --> J[Process Alarm and Buzzer]
 
-    J --> K[Process Pending EEPROM Writes]
+    J --> K[Process Pending ```EEPROM``` Writes]
 
     K --> D
 ```
@@ -350,7 +350,7 @@ The menu provides four-button control of the system. Edge detection ensures that
 2. Detect button press edges.
 3. Use RA4 and RA5 to move through the 23 menu pages.
 4. Use RC6 and RC7 to increase or decrease values.
-5. Send RTC, alarm and EEPROM changes to the appropriate module.
+5. Send RTC, alarm and ```EEPROM``` changes to the appropriate module.
 6. Redraw the LCD or save settings after a change.
 
 ```mermaid
@@ -373,9 +373,9 @@ flowchart TD
     L -- No --> N{Alarm tone page?}
     M --> O
     N -- Yes --> P[Play selected tone as a preview]
-    N -- No --> Q{Setting stored in EEPROM?}
+    N -- No --> Q{Setting stored in ```EEPROM```?}
     P --> Q
-    Q -- Yes --> R[Save adjusted setting to EEPROM]
+    Q -- Yes --> R[Save adjusted setting to ```EEPROM```]
     Q -- No --> O
     R --> O
     I --> O
@@ -432,17 +432,17 @@ The final system is one cooperative main loop. Each task runs independently enou
 
 ### Requirements
 
-1. Initialise all hardware modules and load valid EEPROM settings during startup.
+1. Initialise all hardware modules and load valid ```EEPROM``` settings during startup.
 2. Use defaults and save them when no valid configuration exists.
 3. Refresh temperature, RTC, heating, alarm and display data from the main loop.
-4. Poll menu buttons and apply changes through the RTC or EEPROM.
+4. Poll menu buttons and apply changes through the RTC or ```EEPROM```.
 5. Service the buzzer and update the seven-segment display periodically.
 6. Keep each subsystem independent of blocking operations.
 
 ```mermaid
 flowchart TD
     A([System Startup]) --> B[Initialise temperature, display, RTC, buttons and buzzer]
-    B --> C{Valid EEPROM settings saved?}
+    B --> C{Valid ```EEPROM``` settings saved?}
     C -- Yes --> D[Load targets, schedules, heating and alarm settings]
     C -- No --> E[Use defaults and save initial settings]
     D --> F[Initialise LCD and LED output]
@@ -457,7 +457,7 @@ flowchart TD
     I -- No --> N[Poll menu buttons]
     M --> N
     N --> O{Setting changed?}
-    O -- Yes --> P[Write to EEPROM or RTC]
+    O -- Yes --> P[Write to ```EEPROM``` or RTC]
     O -- No --> Q[Update LCD when needed]
     P --> Q
     Q --> G
